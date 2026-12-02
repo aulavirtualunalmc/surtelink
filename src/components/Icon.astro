@@ -1,0 +1,15 @@
+---
+import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
+
+interface Props {
+  icon: IconSvgElement;
+  size?: number;
+  stroke?: number;
+  class?: string;
+}
+
+const { icon, size = 18, stroke = 1.7, class: className } = Astro.props;
+---
+
+{/* Sin directiva client:*, se dibuja como SVG estático y no envía JavaScript. */}
+<HugeiconsIcon icon={icon} size={size} strokeWidth={stroke} className={className} aria-hidden="true" />

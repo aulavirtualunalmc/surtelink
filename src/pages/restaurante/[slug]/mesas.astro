@@ -1,0 +1,60 @@
+---
+// Un QR por mesa: al escanearlo, el pedido ya sale con el número de la mesa.
+import "@fontsource-variable/bricolage-grotesque/opsz.css";
+import "@fontsource-variable/inter";
+import { prepararRestaurante, slugs } from "../../../restaurantes/cargar";
+import "../../../styles/imprimir.css";
+
+export function getStaticPaths() {
+  return slugs.map((slug) => ({ params: { slug } }));
+}
+
+const { restaurante } = await prepararRestaurante(Astro.params.slug);
+const ruta = `/restaurante/${restaurante.slug}/`;
+const mesas = Array.from({ length: restaurante.servicios.includes("mesa") ? (restaurante.mesas ?? 0) : 0 }, (_, i) => i + 1);
+---
+
+<!doctype html>
+<html lang="es" style={`--marca: ${restaurante.color}`}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>QR de las mesas de {restaurante.nombre}</title>
+  </head>
+  <body>
+    <div class="barra">
+      <a href={ruta}>← Volver a la carta</a>
+      <a href={`${ruta}carta/`}>Carta para imprimir</a>
+      <button type="button" id="imprimir">Imprimir o guardar PDF</button>
+    </div>
+    <p class="aviso-local" hidden>
+      Estos códigos apuntan a tu computador y no funcionarán en otros celulares. Imprímelos desde la web ya publicada.
+    </p>
+
+    <main class="hoja">
+      {mesas.length === 0 && <p>Este restaurante no tiene pedidos en la mesa.</p>}
+      <ul class="mesas">
+        {
+          mesas.map((n) => (
+            <li>
+              <h2>{restaurante.nombre}</h2>
+              <canvas data-qr={`${ruta}?mesa=${n}`} width="190" height="190" aria-label={`Código QR de la mesa ${n}`} />
+              <b>Mesa {n}</b>
+              <p>Escanea para ver la carta y pedir</p>
+            </li>
+          ))
+        }
+      </ul>
+    </main>
+
+    <script>
+      import QRCode from "qrcode";
+      document.getElementById("imprimir")?.addEventListener("click", () => window.print());
+      if (/^(localhost|127\.|192\.168\.|10\.)/.test(window.location.hostname)) document.querySelector(".aviso-local")?.removeAttribute("hidden");
+      for (const lienzo of document.querySelectorAll<HTMLCanvasElement>("canvas[data-qr]")) {
+        void QRCode.toCanvas(lienzo, `${window.location.origin}${lienzo.dataset.qr}`, { width: 190, margin: 1 });
+      }
+    </script>
+  </body>
+</html>

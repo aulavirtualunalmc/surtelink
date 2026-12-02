@@ -1,0 +1,35 @@
+---
+import { ArrowRight01Icon, Cancel01Icon, Menu02Icon } from "@hugeicons/core-free-icons";
+import { navLinks, site } from "../config/site";
+import Icon from "./Icon.astro";
+import Logo from "./Logo.astro";
+---
+
+<header class="header" data-header>
+  <a href="/" class="justify-self-start rounded-lg" aria-label={`${site.name}, ir al inicio`}>
+    <Logo />
+  </a>
+
+  <nav class="nav" aria-label="Navegación principal" data-nav>
+    <span class="nav-pill" aria-hidden="true"></span>
+    {navLinks.map((link) => <a href={link.href}>{link.label}</a>)}
+  </nav>
+
+  <div class="flex items-center justify-end gap-2">
+    <a href="/#contacto" class="btn btn-primary">Empezar</a>
+    <a href="/#demo" class="btn btn-glass max-sm:hidden">
+      Demo
+      <Icon icon={ArrowRight01Icon} size={16} />
+    </a>
+    <button type="button" class="menu-button" aria-expanded="false" aria-controls="menu" aria-label="Abrir menú" data-menu-button>
+      <span class="menu-open"><Icon icon={Menu02Icon} size={20} /></span>
+      <span class="menu-close"><Icon icon={Cancel01Icon} size={20} /></span>
+    </button>
+  </div>
+
+  <nav id="menu" class="menu" aria-label="Menú" data-menu hidden>
+    {navLinks.map((link) => <a href={link.href}>{link.label}</a>)}
+    <a href="/#demo">Ver demo</a>
+    <a href="/marca">Marca</a>
+  </nav>
+</header>

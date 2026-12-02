@@ -1,0 +1,51 @@
+---
+import { ArrowRight01Icon, Message01Icon } from "@hugeicons/core-free-icons";
+import { businessTypes } from "../data/content";
+import Icon from "./Icon.astro";
+
+const pad = (value: number) => String(value).padStart(2, "0");
+---
+
+<section id="negocios" class="section" aria-labelledby="business-title">
+  <div class="wrap grid gap-12 lg:grid-cols-[5fr_7fr] lg:gap-24">
+    <header class="heading stack-aside">
+      <h2 id="business-title">Para tu<br />negocio</h2>
+      <p class="lead">Cada rubro vende distinto.</p>
+      <p>Partimos de cómo trabajas y de lo que tus clientes necesitan saber antes de escribirte.</p>
+      <div class="mt-7 flex flex-wrap gap-3">
+        <a href="#contacto" class="btn btn-primary btn-lg"><Icon icon={Message01Icon} /> Hablemos</a>
+        <a href="#planes" class="btn btn-glass btn-lg">Ver planes <Icon icon={ArrowRight01Icon} /></a>
+      </div>
+      <ol class="progress" aria-hidden="true">
+        {
+          businessTypes.map((item, index) => (
+            <li data-progress data-active={index === 0 ? "" : undefined}>
+              <span>{pad(index + 1)}</span>
+              {item.label}
+            </li>
+          ))
+        }
+      </ol>
+    </header>
+
+    <ol class="stack">
+      {
+        businessTypes.map((item, index) => (
+          <li class="stack-card" data-stack-card data-tone={index} style={`--i: ${index}`}>
+            <div class="stack-top">
+              <span class="tag">{item.label}</span>
+              <span class="stack-number" aria-hidden="true">
+                {pad(index + 1)} / {pad(businessTypes.length)}
+              </span>
+            </div>
+            <Icon icon={item.icon} size={160} stroke={0.8} class="stack-icon" />
+            <div class="stack-copy">
+              <h3>{item.title}</h3>
+              <p>{item.text}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>

@@ -1,0 +1,97 @@
+---
+// Carta para imprimir: la SIC pide una lista de precios física; el QR es solo una opción adicional.
+import "@fontsource-variable/bricolage-grotesque/opsz.css";
+import "@fontsource-variable/inter";
+import { prepararRestaurante, slugs } from "../../../restaurantes/cargar";
+import { avisoPropina, textoHorario } from "../../../restaurantes/pedido";
+import "../../../styles/imprimir.css";
+import { pesos, tablaHorario } from "../../../tiendas/pedido";
+
+export function getStaticPaths() {
+  return slugs.map((slug) => ({ params: { slug } }));
+}
+
+const { restaurante } = await prepararRestaurante(Astro.params.slug);
+const ruta = `/restaurante/${restaurante.slug}/`;
+---
+
+<!doctype html>
+<html lang="es" style={`--marca: ${restaurante.color}`}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Carta de {restaurante.nombre} para imprimir</title>
+  </head>
+  <body>
+    <div class="barra">
+      <a href={ruta}>← Volver a la carta</a>
+      <a href={`${ruta}mesas/`}>QR de las mesas</a>
+      <button type="button" id="imprimir">Imprimir o guardar PDF</button>
+    </div>
+
+    <main class="hoja">
+      <header>
+        <div>
+          <h1>{restaurante.nombre}</h1>
+          <p>{restaurante.frase}</p>
+          <p class="datos">
+            {restaurante.direccion}, {restaurante.ciudad}
+            {tablaHorario(restaurante.horario).map((f) => ` · ${f.dias}: ${f.horas}`).join("")}
+          </p>
+        </div>
+        <figure>
+          <canvas data-qr={ruta} width="120" height="120" aria-label="Código QR de la carta"></canvas>
+          <figcaption>Pide desde tu celular</figcaption>
+        </figure>
+      </header>
+
+      <div class="columnas">
+        {
+          restaurante.secciones.map((s) => (
+            <section>
+              <h2>{s.nombre}</h2>
+              {s.nota && <p class="nota">{s.nota}</p>}
+              <ul>
+                {restaurante.platos
+                  .filter((p) => p.seccion === s.id)
+                  .map((p) => (
+                    <li>
+                      <p class="linea">
+                        <b>{p.nombre}</b>
+                        <i aria-hidden="true" />
+                        <span>{pesos(p.precio)}</span>
+                      </p>
+                      {p.descripcion && <p>{p.descripcion}</p>}
+                      {p.grupos?.flatMap((g) => g.opciones.filter((o) => o.precio).map((o) => `${o.nombre} +${pesos(o.precio!)}`)).length ? (
+                        <p class="extras">
+                          {p.grupos.flatMap((g) => g.opciones.filter((o) => o.precio).map((o) => `${o.nombre} +${pesos(o.precio!)}`)).join(" · ")}
+                        </p>
+                      ) : null}
+                      {p.horario && <p class="extras">Se pide {textoHorario(p.horario)}</p>}
+                      {p.alergenos?.length ? <p class="extras">Contiene: {p.alergenos.join(", ")}.</p> : null}
+                    </li>
+                  ))}
+              </ul>
+            </section>
+          ))
+        }
+      </div>
+
+      <footer>
+        <p>{restaurante.impuestos}</p>
+        {restaurante.propina > 0 && <p>{avisoPropina(restaurante.nombre, restaurante.propina)}</p>}
+        {restaurante.muestra && <p><b>Muestra con platos y precios ficticios.</b></p>}
+      </footer>
+    </main>
+
+    <script>
+      import QRCode from "qrcode";
+      document.getElementById("imprimir")?.addEventListener("click", () => window.print());
+      for (const lienzo of document.querySelectorAll<HTMLCanvasElement>("canvas[data-qr]")) {
+        // El código toma la dirección donde esté publicada la página.
+        void QRCode.toCanvas(lienzo, `${window.location.origin}${lienzo.dataset.qr}`, { width: 120, margin: 1 });
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,130 @@
+---
+import { Cancel01Icon, Copy01Icon, Download01Icon, Tick02Icon } from "@hugeicons/core-free-icons";
+import Footer from "../components/Footer.astro";
+import Header from "../components/Header.astro";
+import Icon from "../components/Icon.astro";
+import Mark from "../components/Mark.astro";
+import { site } from "../config/site";
+import Base from "../layouts/Base.astro";
+
+const slug = site.name.toLowerCase();
+const assets = [
+  { file: "icono-azul", name: "Icono azul claro", background: "#121722" },
+  { file: "icono-noche", name: "Icono noche", background: "#1b2234" },
+  { file: "icono-blanco", name: "Icono blanco", background: "#121722" },
+  { file: "logo-fondo-oscuro", name: "Logo para fondo oscuro", background: "#0c0f16", wide: true },
+  { file: "logo-fondo-claro", name: "Logo para fondo claro", background: "#f3f6ff", wide: true },
+  { file: "logo-blanco", name: "Logo a una tinta, blanco", background: "#163c9c", wide: true },
+  { file: "logo-azul-oscuro", name: "Logo a una tinta, azul oscuro", background: "#9dc1ff", wide: true },
+  { file: "simbolo", name: "Símbolo suelto", background: "#121722", wide: true },
+];
+
+const colors = [
+  { name: "Azul claro", hex: "#9DC1FF", use: "Ficha del logo y destacados.", ink: "#0A1633" },
+  { name: "Azul", hex: "#3D7BFF", use: "Luz, enlaces y estados activos.", ink: "#06102B" },
+  { name: "Azul oscuro", hex: "#163C9C", use: "Fondos de color y tarjetas.", ink: "#F3F6FF" },
+  { name: "Marino", hex: "#0A1633", use: "Tinta sobre azul claro.", ink: "#F3F6FF" },
+  { name: "Noche", hex: "#0C0F16", use: "Fondo principal.", ink: "#F3F6FF" },
+  { name: "Blanco azulado", hex: "#F3F6FF", use: "Texto y botón principal.", ink: "#0A1633" },
+];
+
+const voice = [
+  { yes: "Tu cliente ve el precio antes de escribirte.", no: "Optimizamos tu embudo de conversión." },
+  { yes: "Mándanos tus fotos y precios. Nosotros lo armamos.", no: "Soluciones 360° para emprendedores." },
+  { yes: "Un solo enlace para todo.", no: "¡Dispara tus ventas hoy mismo!" },
+];
+---
+
+<Base title={`Marca ${site.name}`} description={`Logo, colores, tipografía y voz de la marca ${site.name}.`}>
+  <Header />
+  <main id="contenido" class="brand-page">
+    <section class="wrap">
+      <div class="brand-stage"><Mark size="min(52vw, 300px)" alive /></div>
+      <header class="heading mt-12">
+        <h1>Marca</h1>
+        <p>Dos productos sobre una base: lo que vendes, surtido, en orden y a la vista. {site.tagline}</p>
+      </header>
+    </section>
+
+    <section class="section wrap" aria-labelledby="logo-title">
+      <div class="heading">
+        <h2 id="logo-title">Logo</h2>
+        <p>Descarga cada versión en SVG. Deja alrededor un espacio libre de al menos un cuarto del icono.</p>
+      </div>
+      <ul class="assets">
+        {
+          assets.map((asset) => (
+            <li class:list={[{ wide: asset.wide }]}>
+              <div style={`background: ${asset.background}`}>
+                <img src={`/brand/${slug}-${asset.file}.svg`} alt={asset.name} loading="lazy" />
+              </div>
+              <p>
+                {asset.name}
+                <a href={`/brand/${slug}-${asset.file}.svg`} download>
+                  <Icon icon={Download01Icon} size={16} /> SVG<span class="sr-only">: {asset.name}</span>
+                </a>
+              </p>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section class="section wrap" aria-labelledby="color-title">
+      <div class="heading">
+        <h2 id="color-title">Color</h2>
+        <p>Una sola familia: azules sobre noche. Toca un color para copiarlo.</p>
+      </div>
+      <ul class="swatches">
+        {
+          colors.map((color) => (
+            <li>
+              <button type="button" data-copy={color.hex} style={`background: ${color.hex}; color: ${color.ink}`}>
+                <strong>{color.name}</strong>
+                <span>{color.use}</span>
+                <code>
+                  {color.hex}
+                  <span class="copy-idle"><Icon icon={Copy01Icon} size={16} /></span>
+                  <span class="copy-done"><Icon icon={Tick02Icon} size={16} /></span>
+                </code>
+              </button>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="sr-only" aria-live="polite" data-copy-status></p>
+    </section>
+
+    <section class="section wrap" aria-labelledby="type-title">
+      <div class="heading">
+        <h2 id="type-title">Tipografía</h2>
+        <p>Inter en todo. Títulos en peso 500 con letras apretadas; textos en 400 con aire.</p>
+      </div>
+      <div class="type">
+        <p class="type-big">Aa</p>
+        <div>
+          <p class="type-title">Tu negocio, en orden.</p>
+          <p class="type-text">Perfil, catálogo y enlaces en una sola página con tu marca.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section wrap pb-28" aria-labelledby="voice-title">
+      <div class="heading">
+        <h2 id="voice-title">Voz</h2>
+        <p>Hablamos de tú, con palabras simples y sin prometer lo que no controlamos.</p>
+      </div>
+      <ul class="voice">
+        {
+          voice.map((line) => (
+            <li>
+              <p class="voice-yes"><Icon icon={Tick02Icon} /> {line.yes}</p>
+              <p class="voice-no"><Icon icon={Cancel01Icon} /> {line.no}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+  </main>
+  <Footer />
+</Base>

@@ -1,0 +1,58 @@
+---
+import { ArrowRight01Icon, CatalogueIcon, Link01Icon, PlayIcon, UserCircleIcon } from "@hugeicons/core-free-icons";
+import { site } from "../config/site";
+import Icon from "./Icon.astro";
+import Mark from "./Mark.astro";
+import HeroDemo from "./react/HeroDemo";
+---
+
+<section id="inicio" class="hero" aria-labelledby="hero-title">
+  <div class="hero-copy wrap">
+    <p class="badge rise" style="--line: 0">
+      <span class="badge-tag">NUEVO</span>
+      <span class="badge-muted">Te creamos</span>
+      <span><Icon icon={UserCircleIcon} size={13} /> Perfil</span>
+      <i aria-hidden="true">·</i>
+      <span><Icon icon={CatalogueIcon} size={13} /> Catálogo</span>
+      <i aria-hidden="true">·</i>
+      <span><Icon icon={Link01Icon} size={13} /> Enlaces</span>
+    </p>
+
+    <h1 id="hero-title" class="hero-title rise" style="--line: 1">
+      <span>Deja de mandar a tus clientes</span>
+      <span>
+        a
+        <span class="nowrap"><img class="title-logo" src="/logos/whatsapp.svg" alt="" width="360" height="362" />WhatsApp</span>
+        o
+        <span class="nowrap"><img class="title-logo" src="/logos/google-drive.svg" alt="" width="800" height="741" />Google Drive</span>
+      </span>
+    </h1>
+
+    <p class="hero-text rise" style="--line: 2">
+      Mándalos a
+      <span class="inline-brand"><Mark size="1.15em" alive />{site.name}</span>: tu perfil, tu catálogo y tus enlaces en una sola
+      página con tu marca. Que te escriban cuando ya sepan qué quieren.
+    </p>
+
+    <div class="rise mt-8 flex w-full flex-wrap justify-center gap-2.5 max-sm:flex-col" style="--line: 3">
+      <a href="#contacto" class="btn btn-primary btn-lg">
+        Quiero mi página
+        <Icon icon={ArrowRight01Icon} />
+      </a>
+      <a href="#problema" class="btn btn-glass btn-lg">
+        <Icon icon={PlayIcon} />
+        Ver cómo funciona
+      </a>
+    </div>
+  </div>
+
+  <div class="wrap hero-demo">
+    <h2 class="sr-only">Demo interactiva de una página con catálogo</h2>
+    <HeroDemo client:load domain={site.demoDomain} />
+  </div>
+
+  <div class="wrap channels">
+    <p>Un solo enlace para todos tus canales</p>
+    <div class="channels-loop"><slot /></div>
+  </div>
+</section>

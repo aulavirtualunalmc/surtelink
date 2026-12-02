@@ -1,0 +1,35 @@
+---
+import { ArrowUpRight01Icon, QrCodeIcon } from "@hugeicons/core-free-icons";
+import { places } from "../data/content";
+import Icon from "./Icon.astro";
+---
+
+<section id="enlace" class="section" aria-labelledby="places-title">
+  <div class="wrap">
+    <header class="heading" data-reveal>
+      <h2 id="places-title">Pon tu enlace donde te buscan</h2>
+      <p>No cambias de canales. Haces que todos lleven al mismo lugar, ordenado y con tu marca.</p>
+    </header>
+
+    <ul class="places">
+      {
+        places.map((place, index) => (
+          <li class="place" data-tone={index} style={`--i: ${index % 3}`} data-reveal>
+            <div class="place-top">
+              <span class="place-logo">
+                {place.logo ? <img src={`/logos/${place.logo}.svg`} alt="" width="44" height="44" loading="lazy" /> : <Icon icon={QrCodeIcon} size={44} />}
+              </span>
+              <span class="tag">{place.where}</span>
+            </div>
+            <h3>{place.name}</h3>
+            <p>{place.text}</p>
+            <a href="#contacto">
+              {place.action}
+              <Icon icon={ArrowUpRight01Icon} size={16} />
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>

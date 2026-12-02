@@ -1,0 +1,153 @@
+---
+import { ArrowDown01Icon, ArrowRight01Icon, Tick02Icon } from "@hugeicons/core-free-icons";
+import { conditions, extras, money, oneTime, plans } from "../data/pricing";
+import Icon from "./Icon.astro";
+
+const facts = ["Perfil y catálogo juntos", "Hecho para el celular", "Con tu propia marca"];
+// Pagando anual se cobran 10 meses: el equivalente mensual sale de dividir por 12.
+const perMonth = (yearly: number) => money(Math.round(yearly / 12));
+---
+
+<section id="planes" class="section" aria-labelledby="pricing-title">
+  <div class="wrap text-center">
+    <p class="giant-eyebrow" data-reveal>Todo tu negocio en</p>
+    <p class="giant" data-reveal>1 link</p>
+    <ul class="facts" data-reveal>
+      {
+        facts.map((fact) => (
+          <li>
+            <Icon icon={Tick02Icon} />
+            {fact}
+          </li>
+        ))
+      }
+    </ul>
+
+    <header class="heading mx-auto mt-28 text-center" data-reveal>
+      <h2 id="pricing-title">Planes</h2>
+      <p class="mx-auto">Precios claros en pesos colombianos. Nosotros armamos tu página y tú eliges cómo pagar.</p>
+    </header>
+
+    <div class="pricing" data-pricing data-billing="anual">
+      <div class="billing" role="group" aria-label="Forma de pago" data-reveal>
+        <button type="button" data-set-billing="mensual" aria-pressed="false">Mensual</button>
+        <button type="button" data-set-billing="anual" aria-pressed="true">Anual <em>2 meses gratis</em></button>
+      </div>
+
+      <ul class="plans">
+        {
+          plans.map((plan) => (
+            <li class:list={["plan", { "plan-featured": plan.featured }]} data-reveal>
+              <div class="flex items-center justify-between gap-3">
+                <h3>{plan.name}</h3>
+                {plan.featured && <span class="tag">RECOMENDADO</span>}
+              </div>
+              <p class="plan-muted">{plan.summary}</p>
+
+              {plan.recurring ? (
+                <div class="plan-cost">
+                  <p class="plan-price only-yearly">
+                    {money(plan.recurring.yearly)} <small>al año</small>
+                  </p>
+                  <p class="plan-price only-monthly">
+                    {money(plan.recurring.monthly)} <small>al mes</small>
+                  </p>
+                  <p class="plan-detail only-yearly">
+                    Equivale a {perMonth(plan.recurring.yearly)} al mes. Ahorras {money(plan.recurring.monthly * 12 - plan.recurring.yearly)}.
+                  </p>
+                  <p class="plan-detail only-monthly">Sin permanencia.</p>
+                  <p class="plan-setup">+ {money(plan.setup)} de creación, una sola vez</p>
+                </div>
+              ) : (
+                <div class="plan-cost">
+                  <p class="plan-price">
+                    {money(plan.setup)} <small>primer año</small>
+                  </p>
+                  <p class="plan-detail">Sin mensualidad.</p>
+                  <p class="plan-setup">Desde el segundo año: {money(plan.renewal!)} al año</p>
+                </div>
+              )}
+
+              <ul>
+                {plan.features.map((feature) => (
+                  <li>
+                    <Icon icon={Tick02Icon} />
+                    {feature}
+                  </li>
+                ))}
+                {plan.yearlyOnly?.map((feature) => (
+                  <li class="yearly-benefit">
+                    <Icon icon={Tick02Icon} />
+                    <span>
+                      {feature} <em class="only-yearly">incluido</em>
+                      <em class="only-monthly">solo pagando anual</em>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+
+              <p class="plan-delivery">Entrega en {plan.deliveryDays} días hábiles</p>
+              <a
+                href="#contacto"
+                data-plan={plan.name}
+                data-recurring={plan.recurring ? "" : undefined}
+                class:list={["btn btn-lg", plan.featured ? "btn-primary" : "btn-glass"]}
+              >
+                Quiero el plan {plan.name}
+                <Icon icon={ArrowRight01Icon} />
+              </a>
+              {plan.note && <p class="plan-note">{plan.note}</p>}
+            </li>
+          ))
+        }
+      </ul>
+
+      <div class="onetime" data-reveal>
+        <div>
+          <h3>¿Prefieres no pagar mensualidad?</h3>
+          <p><b>{oneTime.name}.</b> {oneTime.text}</p>
+        </div>
+        <p class="onetime-price">
+          {money(oneTime.price)}
+          <small>Renueva en {money(oneTime.renewal)} al año</small>
+        </p>
+        <a href="#contacto" data-plan={oneTime.name} class="btn btn-glass btn-lg">
+          Quiero este
+          <Icon icon={ArrowRight01Icon} />
+        </a>
+      </div>
+
+      <ul class="conditions" aria-label="Así trabajamos">
+        {
+          conditions.map((item, index) => (
+            <li data-reveal style={`--i: ${index}`}>
+              <h3>{item.title}</h3>
+              <p>{item.text}</p>
+            </li>
+          ))
+        }
+      </ul>
+
+      <details class="extras" data-reveal>
+        <summary>
+          Servicios adicionales
+          <Icon icon={ArrowDown01Icon} />
+        </summary>
+        <ul>
+          {
+            extras.map((item) => (
+              <li>
+                <span>{item.name}</span>
+                <b>{item.price}</b>
+              </li>
+            ))
+          }
+        </ul>
+      </details>
+
+      <p class="pricing-legal">
+        Precios en pesos colombianos. Los plazos de entrega cuentan desde que envías todo el material.
+      </p>
+    </div>
+  </div>
+</section>

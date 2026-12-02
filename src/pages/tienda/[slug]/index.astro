@@ -1,0 +1,12 @@
+---
+import Pagina from "../../../components/tienda/Pagina.astro";
+import { prepararTienda, slugs } from "../../../tiendas/cargar";
+
+export function getStaticPaths() {
+  return slugs.map((slug) => ({ params: { slug } }));
+}
+
+const datos = await prepararTienda(Astro.params.slug);
+---
+
+<Pagina {...datos} />

@@ -1,0 +1,74 @@
+---
+import { Facebook02Icon, InstagramIcon, TiktokIcon, YoutubeIcon } from "@hugeicons/core-free-icons";
+import { navLinks, site } from "../config/site";
+import { businessTypes } from "../data/content";
+import Icon from "./Icon.astro";
+import Logo from "./Logo.astro";
+
+const social = [
+  { label: "Instagram", href: site.social.instagram, icon: InstagramIcon },
+  { label: "TikTok", href: site.social.tiktok, icon: TiktokIcon },
+  { label: "Facebook", href: site.social.facebook, icon: Facebook02Icon },
+  { label: "YouTube", href: site.social.youtube, icon: YoutubeIcon },
+].filter((item) => item.href);
+
+const year = new Date().getFullYear();
+---
+
+<footer class="footer">
+  <div class="wrap grid gap-14 pt-20 pb-14 lg:grid-cols-[4fr_6fr] lg:gap-28">
+    <div>
+      <Logo size={34} />
+      <p class="footer-claim">Perfiles y catálogos digitales para que tu cliente encuentre todo antes de escribirte.</p>
+      <a class="footer-cta" href="/#contacto">Quiero mi página →</a>
+      {
+        social.length > 0 && (
+          <ul class="mt-7 flex gap-2">
+            {social.map((item) => (
+              <li>
+                <a class="social" href={item.href} aria-label={item.label} rel="noopener" target="_blank">
+                  <Icon icon={item.icon} />
+                </a>
+              </li>
+            ))}
+          </ul>
+        )
+      }
+    </div>
+    <div class="grid grid-cols-2 gap-8 sm:grid-cols-3">
+      <nav class="footer-column" aria-label="Secciones">
+        <h2>Explora</h2>
+        {navLinks.map((link) => <a href={link.href}>{link.label}</a>)}
+      </nav>
+      <nav class="footer-column" aria-label="Tipos de negocio">
+        <h2>Para</h2>
+        {businessTypes.map((item) => <a href="/#negocios">{item.label}</a>)}
+      </nav>
+      <nav class="footer-column" aria-label="Más">
+        <h2>Más</h2>
+        <a href="/#contacto">Cotizar</a>
+        <a href="/#demo">Ver demo</a>
+        <a href="/marca">Marca</a>
+      </nav>
+    </div>
+  </div>
+  <div class="wrap">
+    <div class="footer-legal">
+      <p>© {year} {site.name}. Todos los derechos reservados.</p>
+      <nav aria-label="Legal">
+        <a href="/privacidad">Privacidad</a>
+        <a href="/terminos">Términos</a>
+        <a href="/cookies">Cookies</a>
+      </nav>
+      <p>
+        Los nombres y logos de WhatsApp, Google Drive, Google Maps, Instagram, Facebook y TikTok son marcas de sus dueños. {site.name} no
+        está afiliada a ellos.
+      </p>
+    </div>
+  </div>
+</footer>
+
+<div class="glow" aria-hidden="true" data-glow>
+  <div class="glow-light"></div>
+  <div class="glow-line"></div>
+</div>

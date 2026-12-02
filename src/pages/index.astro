@@ -1,0 +1,128 @@
+---
+import { ArrowDown01Icon, ArrowRight01Icon, Mail01Icon } from "@hugeicons/core-free-icons";
+import Businesses from "../components/Businesses.astro";
+import Footer from "../components/Footer.astro";
+import Header from "../components/Header.astro";
+import Hero from "../components/Hero.astro";
+import Icon from "../components/Icon.astro";
+import Places from "../components/Places.astro";
+import Pricing from "../components/Pricing.astro";
+import Channels from "../components/react/Channels";
+import ContactForm from "../components/react/ContactForm";
+import PhotoWall from "../components/react/PhotoWall";
+import Solutions from "../components/Solutions.astro";
+import Network from "../components/svelte/Network.svelte";
+import { site } from "../config/site";
+import { legalVersion } from "../data/legal";
+import { faqs, steps } from "../data/content";
+import { oneTime, plans } from "../data/pricing";
+import Base from "../layouts/Base.astro";
+---
+
+<Base>
+  <Header />
+  <main id="contenido">
+    <Hero>
+      <Channels client:visible />
+    </Hero>
+
+    <section id="problema" class="section" aria-labelledby="problem-title">
+      <div class="wrap">
+        <header class="heading mx-auto text-center" data-reveal>
+          <h2 id="problem-title">¿Te suena esta conversación?</h2>
+          <p class="mx-auto">
+            Preguntas repetidas, archivos que no abren y precios que cambian. Cada espera es una venta que se puede enfriar.
+          </p>
+        </header>
+      </div>
+      <Network client:visible domain={site.demoDomain} />
+    </section>
+
+    <Solutions />
+
+    <section id="proceso" class="section" aria-labelledby="steps-title">
+      <div class="wrap">
+        <header class="heading" data-reveal>
+          <h2 id="steps-title">Cómo funciona</h2>
+          <p>No tienes que aprender diseño ni programación. Nosotros armamos tu página.</p>
+        </header>
+        <ol class="steps">
+          {
+            steps.map((step, index) => (
+              <li data-reveal style={`--i: ${index}`}>
+                <span>{String(index + 1).padStart(2, "0")}</span>
+                <h3>{step.title}</h3>
+                <p>{step.text}</p>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+    </section>
+
+    <Pricing />
+    <Businesses />
+    <Places />
+
+    <section id="preguntas" class="section" aria-labelledby="faq-title">
+      <div class="wrap grid gap-10 lg:grid-cols-[5fr_7fr] lg:gap-24">
+        <header class="heading" data-reveal>
+          <h2 id="faq-title">Preguntas</h2>
+          <p>Lo que conviene saber antes de empezar.</p>
+        </header>
+        <div class="faq" data-reveal>
+          {
+            faqs.map((faq) => (
+              <details name="faq">
+                <summary>
+                  {faq.q}
+                  <Icon icon={ArrowDown01Icon} />
+                </summary>
+                <p>{faq.a}</p>
+              </details>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <section id="contacto" class="section" aria-labelledby="contact-title">
+      <div class="wrap grid gap-12 lg:grid-cols-[5fr_7fr] lg:gap-24">
+        <header class="heading" data-reveal>
+          <h2 id="contact-title">Cuéntanos de tu negocio</h2>
+          <p>Déjanos tus datos, elige tu plan y te escribimos para empezar tu página.</p>
+          {
+            site.contact.email && (
+              <a class="btn btn-glass btn-lg mt-7" href={`mailto:${site.contact.email}`}>
+                <Icon icon={Mail01Icon} /> {site.contact.email}
+              </a>
+            )
+          }
+        </header>
+        <div class="form-card" data-reveal>
+          <ContactForm
+            client:idle
+            endpoint={site.contact.formEndpoint}
+            campos={site.contact.campos}
+            email={site.contact.email}
+            version={legalVersion}
+            plans={[...plans.map(({ id, name }) => ({ id, name })), { id: "sin-mensualidad", name: oneTime.name }]}
+          />
+        </div>
+      </div>
+    </section>
+
+    <section class="closing" aria-labelledby="closing-title">
+      <div class="closing-wall" aria-hidden="true"><PhotoWall client:visible /></div>
+      <div class="closing-copy" data-reveal>
+        <h2 id="closing-title">Tu negocio merece más que un PDF</h2>
+        <p>Un perfil y un catálogo con tu marca, listos para compartir con un solo enlace.</p>
+        <a href="#contacto" class="btn btn-primary btn-lg">
+          Quiero mi página
+          <Icon icon={ArrowRight01Icon} />
+        </a>
+      </div>
+    </section>
+  </main>
+  <Footer />
+</Base>

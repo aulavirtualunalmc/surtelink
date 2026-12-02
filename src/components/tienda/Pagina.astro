@@ -1,0 +1,148 @@
+---
+import "@fontsource-variable/bodoni-moda/opsz.css";
+import "@fontsource-variable/inter";
+import { site } from "../../config/site";
+import "../../styles/tienda.css";
+// Acabado inspirado en las guías de Apple. Quitar esta línea vuelve al aspecto anterior.
+import "../../styles/tienda-acabado.css";
+import type { prepararTienda } from "../../tiendas/cargar";
+import { comoLlegar, mapaIncrustado } from "../../tiendas/mapa";
+import { pesos, tablaHorario } from "../../tiendas/pedido";
+import Mark from "../Mark.astro";
+import Tienda from "./Tienda";
+
+type Props = Awaited<ReturnType<typeof prepararTienda>>;
+
+const { tienda, producto, vistaPrevia } = Astro.props;
+const titulo = producto ? `${producto.nombre} · ${pesos(producto.precio)} · ${tienda.nombre}` : `${tienda.nombre} · Catálogo`;
+const descripcion = producto?.descripcion ?? tienda.frase;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+// Icono de la pestaña con las iniciales y el color de la tienda.
+const icono = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="32" fill="${tienda.color}"/><text x="32" y="42" font-family="Georgia,serif" font-size="28" text-anchor="middle" fill="#fff">${tienda.iniciales}</text></svg>`;
+---
+
+<!doctype html>
+<html lang="es" style={`--marca: ${tienda.color}`}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{titulo}</title>
+    <meta name="description" content={descripcion} />
+    <meta name="theme-color" content="#fbf9f6" />
+    {tienda.muestra && <meta name="robots" content="noindex" />}
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href={`data:image/svg+xml,${encodeURIComponent(icono)}`} />
+    <meta property="og:type" content={producto ? "product" : "website"} />
+    <meta property="og:title" content={titulo} />
+    <meta property="og:description" content={descripcion} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={new URL(vistaPrevia.src, Astro.site).href} />
+    <meta property="og:image:width" content={String(vistaPrevia.ancho)} />
+    <meta property="og:image:height" content={String(vistaPrevia.alto)} />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body>
+    <a class="t-saltar" href="#productos">Ir a los productos</a>
+
+    {
+      tienda.muestra && (
+        <p class="t-muestra">
+          <span>Muestra de {site.name} con precios de ejemplo.</span>
+          <a href="/#contacto">Quiero la mía</a>
+        </p>
+      )
+    }
+
+    <div class="t-pagina">
+      <Tienda client:load tienda={tienda} />
+
+      <section class="t-info" aria-label="Información de la tienda">
+        <article class="t-ubicacion" id="ubicacion">
+          <div class="t-mapa-marco">
+            <span aria-hidden="true">Cargando el mapa…</span>
+            {/* La dirección se pone al acercarse: antes no se descarga nada de Google. */}
+            <iframe
+              data-mapa={mapaIncrustado(tienda)}
+              title={`Mapa de ${tienda.nombre}`}
+              referrerpolicy="no-referrer-when-downgrade"
+              allowfullscreen
+            ></iframe>
+          </div>
+          <div>
+            <h2>Horario y ubicación</h2>
+            <dl>
+              {
+                tablaHorario(tienda.horario).map((fila) => (
+                  <div>
+                    <dt>{fila.dias}</dt>
+                    <dd>{fila.horas}</dd>
+                  </div>
+                ))
+              }
+            </dl>
+            <p>{tienda.direccion}, {tienda.ciudad}</p>
+            <a class="t-boton t-boton-linea" href={comoLlegar(tienda)} target="_blank" rel="noopener">
+              <img src="/logos/google-maps.svg" alt="" width="20" height="20" />
+              Cómo llegar
+            </a>
+          </div>
+        </article>
+
+        <article>
+          <h2>Cómo comprar</h2>
+          <ol>
+            {
+              tienda.plan === "perfil" ? (
+                <>
+                  <li>Mira los productos y sus precios.</li>
+                  <li>Toca el que te guste y pregunta por WhatsApp.</li>
+                </>
+              ) : (
+                <>
+                  <li>Elige tu prenda, talla y color.</li>
+                  <li>Envía el pedido armado por WhatsApp.</li>
+                  <li>La tienda confirma disponibilidad, pago y entrega.</li>
+                </>
+              )
+            }
+          </ol>
+        </article>
+
+        <article>
+          <h2>Envíos</h2>
+          <p>{tienda.entregas.includes("envio") ? tienda.envios : "Las compras se recogen en la tienda."}</p>
+          <h2>Cambios</h2>
+          <p>{tienda.cambios}</p>
+        </article>
+
+        <article>
+          <h2>Medios de pago</h2>
+          <ul class="t-pagos">
+            {tienda.pagos.map((pago) => <li>{pago}</li>)}
+          </ul>
+        </article>
+      </section>
+
+      <footer class="t-pie">
+        <a href="/">
+          <Mark size="22px" />
+          Hecho con {site.name}
+        </a>
+      </footer>
+    </div>
+    <script>
+      const mapa = document.querySelector<HTMLIFrameElement>("iframe[data-mapa]");
+      if (mapa) {
+        const cerca = new IntersectionObserver(
+          ([entrada]) => {
+            if (!entrada?.isIntersecting) return;
+            mapa.src = mapa.dataset.mapa!;
+            cerca.disconnect();
+          },
+          { rootMargin: "250px" },
+        );
+        cerca.observe(mapa);
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,23 @@
+---
+import brand from "../brand/brand.json";
+
+interface Props {
+  size?: number | string;
+  /** La marca "viva": sus bloques saltan y siguen al cursor. */
+  alive?: boolean;
+  class?: string;
+}
+
+const { size = 30, alive = false, class: className } = Astro.props;
+const { light, navy, white } = brand.colors;
+const { low, tall, shelf } = brand.mark;
+---
+
+<svg class:list={["mark", className]} width={size} height={size} viewBox="0 0 64 64" aria-hidden="true" data-alive={alive ? "" : undefined}>
+  <rect width="64" height="64" rx="15" fill={light}></rect>
+  <g class="mark-blocks">
+    <rect class="mark-low" {...low} fill={white}></rect>
+    <rect class="mark-tall" {...tall} fill={navy}></rect>
+  </g>
+  <rect {...shelf} fill={navy}></rect>
+</svg>

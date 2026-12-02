@@ -1,0 +1,1362 @@
+/* Lo propio de la carta de un restaurante. Se carga después del diseño compartido con las tiendas. */
+body.restaurante {
+  --serif: "Bricolage Grotesque Variable", system-ui, sans-serif;
+  --noche: #1d1410;
+}
+.restaurante h1,
+.restaurante h2,
+.restaurante h3 {
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+.restaurante .t-nombre {
+  font-size: 19px;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+  text-transform: none;
+}
+
+/* ---------- Portada ---------- */
+@media (min-width: 800px) {
+  /* La comida luce sobre oscuro: la foto se funde con la noche. */
+  .restaurante .t-portada {
+    background: var(--noche);
+    color: #fff6ee;
+  }
+  .restaurante .t-portada > img {
+    object-position: 60% 55%;
+  }
+  .restaurante .t-perfil h1 {
+    font-size: clamp(46px, 5vw, 78px);
+    font-weight: 750;
+  }
+  .restaurante .t-frase,
+  .restaurante .t-meta {
+    color: #e6d8cd;
+  }
+  .restaurante .t-estado {
+    background: rgb(255 255 255 / 12%);
+    color: #fff;
+  }
+  .restaurante .t-estado-abierto::before {
+    background: #4ade80;
+  }
+  .restaurante .t-direccion:hover {
+    color: #fff;
+  }
+  .restaurante .t-monograma {
+    border-color: rgb(255 255 255 / 85%);
+  }
+}
+
+/* ---------- Cómo pedir ---------- */
+.r-servicio {
+  display: grid;
+  gap: 10px;
+  margin-top: 16px;
+}
+.r-segmentos {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--relleno);
+  isolation: isolate;
+}
+.r-segmentos::before {
+  position: absolute;
+  z-index: -1;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: calc((100% - 6px) / var(--n));
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: var(--sombra-2);
+  content: "";
+  transition: translate 0.45s var(--resorte-vivo);
+  translate: calc(var(--i) * 100%) 0;
+}
+.r-segmentos button {
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  font-size: 14px;
+  font-weight: 500;
+}
+.r-segmentos button[aria-checked="true"] {
+  font-weight: 650;
+}
+.r-mesa {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+  padding: 10px 10px 10px 18px;
+  border-radius: var(--r-l);
+  background: color-mix(in srgb, var(--marca) 10%, var(--fondo));
+  font-size: 15px;
+}
+.r-mesa button {
+  min-height: 40px;
+  padding: 0 12px;
+  border: 0;
+  background: none;
+  color: var(--marca);
+  font-weight: 600;
+}
+.r-reservar {
+  min-height: 48px;
+}
+.r-tiempo {
+  color: var(--suave);
+  font-size: 13px;
+  text-align: center;
+}
+
+/* ---------- Menú del día ---------- */
+.r-dia {
+  display: grid;
+  overflow: clip;
+  margin-top: 16px;
+  border-radius: var(--r-xl);
+  background: var(--tarjeta);
+}
+.r-dia > div {
+  display: grid;
+  gap: 6px;
+  padding: 18px;
+}
+.r-dia > img {
+  order: -1;
+  width: 100%;
+  height: 150px;
+  object-fit: cover;
+}
+.r-dia-rotulo {
+  color: var(--marca);
+  font-size: 12.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.r-dia h2 {
+  font-size: 24px;
+}
+.r-dia p {
+  color: var(--suave);
+  font-size: 14px;
+}
+.r-dia .r-dia-rotulo {
+  color: var(--marca);
+}
+.r-dia .r-dia-hora {
+  color: var(--tinta);
+  font-weight: 600;
+}
+.r-dia .t-boton {
+  margin-top: 8px;
+}
+
+/* ---------- Carta ---------- */
+.restaurante main {
+  padding-top: 12px;
+}
+.r-seccion {
+  padding-top: 26px;
+  /* Al saltar a una sección, el título queda bajo las barras fijas. */
+  scroll-margin-top: calc(var(--barra) + 56px);
+}
+.r-seccion > h2 {
+  font-size: 24px;
+}
+.r-seccion > p {
+  max-width: 70ch;
+  margin-top: 4px;
+  color: var(--suave);
+  font-size: 13px;
+}
+.r-platos {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
+}
+.r-plato {
+  position: relative;
+  display: grid;
+  min-width: 0;
+}
+.r-plato-abrir {
+  display: flex;
+  min-width: 0;
+  align-items: stretch;
+  gap: 12px;
+  padding: 10px 10px 10px 16px;
+  border: 0;
+  border-radius: var(--r-l);
+  background: var(--tarjeta);
+  text-align: left;
+  transition:
+    background-color 0.2s,
+    scale 0.4s var(--resorte-vivo);
+}
+.r-plato-abrir:hover {
+  background: #ece5dd;
+}
+.r-plato-abrir:active {
+  scale: 0.98;
+}
+.r-plato-texto {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  padding-block: 4px;
+}
+.r-plato-texto > b {
+  font-size: 16px;
+  font-weight: 650;
+}
+.r-plato-descripcion {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--suave);
+  font-size: 13px;
+  line-height: 1.38;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.r-plato-pie {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin-top: 2px;
+}
+.r-etiquetas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.r-etiquetas > span {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #fff;
+  font-size: 11px;
+  font-weight: 600;
+}
+.r-etiquetas > [data-etiqueta="recomendado"] {
+  background: var(--marca);
+  color: #fff;
+}
+.r-etiquetas > [data-etiqueta="vegetariano"] {
+  background: #dcf1e1;
+  color: #14532d;
+}
+.r-etiquetas > [data-etiqueta="picante"] {
+  background: #fde2d3;
+  color: #8a2c0b;
+}
+.r-nota {
+  color: #8a2c0b;
+  font-size: 12px;
+  font-weight: 600;
+}
+.r-plato-foto {
+  flex: none;
+  width: 108px;
+  min-height: 108px;
+  overflow: hidden;
+  align-self: center;
+  aspect-ratio: 1;
+  border-radius: calc(var(--r-l) - 8px);
+}
+.r-plato-foto img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.r-agotado .r-plato-abrir {
+  opacity: 0.62;
+}
+.r-agotado img {
+  filter: grayscale(1);
+}
+.r-mas {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border: 0;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: var(--sombra-2);
+  transition:
+    background-color 0.2s,
+    color 0.2s,
+    scale 0.35s var(--resorte-vivo);
+}
+.r-mas::after {
+  position: absolute;
+  inset: -4px;
+  content: "";
+}
+.r-mas:hover {
+  background: var(--marca);
+  color: #fff;
+}
+.r-mas:active {
+  scale: 0.85;
+}
+.r-sin-foto .r-plato-abrir {
+  min-height: 92px;
+  padding-right: 64px;
+}
+.r-contador {
+  display: grid;
+  min-width: 34px;
+  height: 34px;
+  place-items: center;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 20%);
+  font-size: 14px;
+}
+
+/* ---------- Ficha del plato ---------- */
+.r-dialogo-plato .t-dialogo-caja {
+  scroll-padding-bottom: 96px;
+}
+.r-ficha-foto {
+  overflow: hidden;
+  height: min(40dvh, 100vw);
+  background: var(--tarjeta);
+}
+.r-ficha-foto img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.r-ficha-cuerpo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  padding: 20px;
+}
+.r-ficha-cuerpo.r-sin-foto {
+  padding-top: 44px;
+}
+.r-ficha h2 {
+  font-size: 28px;
+}
+.r-aviso-horario {
+  padding: 10px 14px;
+  border-radius: var(--r-m);
+  background: var(--tarjeta);
+  font-size: 13.5px;
+}
+.r-fuera {
+  background: #fde2d3;
+  color: #6f2308;
+}
+.r-grupo {
+  scroll-margin-bottom: 100px;
+}
+.r-grupo legend {
+  display: flex;
+  width: 100%;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--tinta);
+  font-size: 15px;
+}
+.r-grupo legend span {
+  flex: none;
+  color: var(--suave);
+  font-size: 12px;
+}
+.r-grupo > div {
+  overflow: clip;
+  padding: 0 16px;
+  border-radius: var(--r-l);
+  background: var(--tarjeta);
+}
+.r-grupo label {
+  display: flex;
+  min-height: 50px;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  font-size: 15px;
+}
+.r-grupo label + label {
+  border-top: var(--pelo) solid var(--separador);
+}
+.r-grupo label > span {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: 0 8px;
+}
+.r-grupo label small {
+  color: #8a2c0b;
+  font-size: 12px;
+}
+.r-grupo label em {
+  color: var(--suave);
+  font-size: 13.5px;
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+}
+.r-grupo input {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: var(--marca);
+}
+.r-grupo label:has(input:disabled) {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+.r-pendiente > div {
+  box-shadow: inset 0 0 0 1.5px #b3261e;
+}
+.r-pendiente legend span {
+  color: #b3261e;
+  font-weight: 700;
+}
+.r-alergenos {
+  color: var(--suave);
+  font-size: 13px;
+}
+.r-comprar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.r-comprar .t-cantidad {
+  flex: none;
+  min-height: 50px;
+  padding: 0 4px;
+  border-radius: 999px;
+}
+.r-comprar .t-boton {
+  flex: 1;
+  white-space: nowrap;
+}
+.t-cantidad button:disabled {
+  opacity: 0.35;
+}
+
+/* ---------- Pedido y reserva ---------- */
+.t-lineas li.r-sin-foto {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.t-lineas li small {
+  font-size: 12px;
+  line-height: 1.35;
+}
+.r-cerrado {
+  padding: 10px 14px;
+  border-radius: var(--r-m);
+  background: #fde2d3;
+  color: #6f2308;
+  font-size: 13.5px;
+}
+.r-otra {
+  width: 100%;
+  min-height: 48px;
+  margin-top: 10px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--r-m);
+  background: var(--tarjeta);
+  font-size: 16px;
+}
+.r-cuentas {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  color: var(--suave);
+  font-size: 13px;
+}
+.r-cuentas div {
+  display: flex;
+  justify-content: space-between;
+}
+.r-cuentas dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+.t-bolsa fieldset {
+  flex: none;
+}
+.t-bolsa fieldset .t-error {
+  display: block;
+  margin-top: 8px;
+}
+.r-fechas {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  gap: 8px;
+  margin: 0 -20px;
+  padding: 2px 20px 6px;
+  scrollbar-width: none;
+}
+.r-fecha {
+  flex: none;
+}
+.r-fecha > span {
+  display: grid;
+  width: 66px;
+  justify-items: center;
+  gap: 0;
+  padding: 10px 0;
+  border-radius: var(--r-m);
+  background: var(--tarjeta);
+  transition:
+    background-color 0.18s,
+    color 0.18s,
+    scale 0.12s;
+}
+.r-fecha small {
+  font-size: 11.5px;
+  text-transform: capitalize;
+}
+.r-fecha b {
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+}
+.r-fecha input:checked + span {
+  background: var(--tinta);
+  color: #fff;
+}
+.r-horas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 8px;
+}
+.r-horas .t-chip span {
+  white-space: nowrap;
+  font-size: 13.5px;
+}
+.r-personas {
+  display: flex;
+  min-height: 56px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 10px 0 16px;
+  border-radius: var(--r-l);
+  background: var(--tarjeta);
+  font-weight: 500;
+}
+.r-personas .t-cantidad {
+  background: #fff;
+}
+
+/* ---------- Información ---------- */
+.r-zona {
+  display: flex !important;
+  justify-content: space-between;
+  gap: 12px;
+}
+.r-zona dd {
+  font-variant-numeric: tabular-nums;
+}
+.r-legal {
+  margin-top: 12px;
+  padding: 14px 18px;
+  border-radius: var(--r-l);
+  background: var(--tarjeta);
+  color: var(--suave);
+  font-size: 12.5px;
+}
+.r-pie {
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+.r-pie > a:first-child {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ---------- Pantallas medianas y grandes ---------- */
+@media (min-width: 800px) {
+  .r-servicio {
+    grid-template-columns: minmax(0, 460px) auto minmax(0, 1fr);
+    align-items: center;
+    gap: 14px;
+    margin-top: 0;
+    padding-bottom: 8px;
+  }
+  .r-reservar {
+    width: auto;
+    padding-inline: 22px;
+  }
+  .r-mesa {
+    justify-content: flex-start;
+  }
+  .r-tiempo {
+    text-align: right;
+  }
+  .r-dia {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  }
+  .r-dia > div {
+    align-content: center;
+    padding: 28px 32px;
+  }
+  .r-dia > img {
+    order: 0;
+    height: 100%;
+    max-height: 300px;
+  }
+  .r-dia .t-boton {
+    width: fit-content;
+    padding-inline: 26px;
+  }
+  .r-dia h2,
+  .r-seccion > h2 {
+    font-size: 30px;
+  }
+  .r-seccion {
+    padding-top: 36px;
+    scroll-margin-top: calc(var(--barra) + 60px);
+  }
+  .r-platos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .r-plato-foto {
+    width: 128px;
+    min-height: 128px;
+  }
+  .r-dialogo-plato.t-dialogo-hoja {
+    width: 560px;
+    max-height: calc(100dvh - 64px);
+  }
+  .r-ficha-foto {
+    height: min(34dvh, 320px);
+  }
+}
+/* En tableta el tiempo de entrega va en su propio renglón. */
+@media (min-width: 800px) and (max-width: 1039px) {
+  .r-tiempo {
+    grid-column: 1 / -1;
+    text-align: left;
+  }
+}
+@media (max-width: 359px) {
+  .r-plato-foto {
+    width: 92px;
+    min-height: 92px;
+  }
+  .r-segmentos button {
+    font-size: 12.5px;
+  }
+}
+@supports (corner-shape: squircle) {
+  .r-plato-abrir,
+  .r-dia,
+  .r-grupo > div,
+  .r-legal,
+  .r-personas,
+  .r-mesa {
+    corner-shape: squircle;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .r-segmentos::before,
+  .r-plato-abrir,
+  .r-mas {
+    transition: none;
+  }
+}
+
+/* ================ Pedir con menos pasos y con respuesta a cada toque ================ */
+
+/* Un precio que cambia, rueda. */
+.r-cifra {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+.r-cifra > span {
+  display: inline-block;
+  animation: rodar 0.35s var(--entra);
+}
+@keyframes rodar {
+  from {
+    opacity: 0;
+    translate: 0 75%;
+  }
+}
+
+/* ---------- Carta: contador en la misma fila ---------- */
+.r-paso {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  display: flex;
+  align-items: center;
+  border-radius: 999px;
+}
+.r-paso .r-mas {
+  position: relative;
+  right: auto;
+  bottom: auto;
+}
+.r-abierto {
+  background: #fff;
+  box-shadow: var(--sombra-2);
+  animation: abrir-paso 0.34s var(--resorte);
+}
+@keyframes abrir-paso {
+  from {
+    clip-path: inset(0 0 0 62% round 999px);
+  }
+  to {
+    clip-path: inset(0 round 999px);
+  }
+}
+.r-abierto .r-mas {
+  box-shadow: none;
+}
+.r-abierto > button:first-child {
+  position: relative;
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  transition: scale 0.35s var(--resorte-vivo);
+}
+.r-abierto > button:first-child::after {
+  position: absolute;
+  inset: -4px 0;
+  content: "";
+}
+.r-abierto > button:first-child:active {
+  scale: 0.82;
+}
+.r-abierto output {
+  min-width: 24px;
+  font-size: 14.5px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  text-align: center;
+  animation: salto 0.28s var(--entra);
+}
+.r-cuantos {
+  position: absolute;
+  top: -7px;
+  right: -5px;
+  min-width: 21px;
+  padding: 0 5px;
+  border: 2px solid #fff;
+  border-radius: 999px;
+  background: var(--marca);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 17px;
+  text-align: center;
+  pointer-events: none;
+  animation: salto 0.32s var(--entra);
+}
+.r-en-pedido .r-plato-abrir,
+.r-en-pedido .r-plato-abrir:hover {
+  background: color-mix(in srgb, var(--marca) 9%, var(--tarjeta));
+}
+.r-sin-foto.r-en-pedido .r-plato-abrir {
+  padding-right: 124px;
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .r-plato {
+      animation: asomar linear both;
+      animation-range: entry 0% entry 28%;
+      animation-timeline: view();
+    }
+  }
+}
+html[data-transicion] .r-plato {
+  animation: none;
+}
+
+/* ---------- Último pedido ---------- */
+.r-repetir {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 14px;
+  margin-top: 16px;
+  padding: 18px 52px 18px 18px;
+  border-radius: var(--r-xl);
+  background: var(--tarjeta);
+  animation: surgir 0.3s var(--entra);
+}
+.r-repetir > svg {
+  margin-top: 2px;
+  color: var(--marca);
+}
+.r-repetir h2 {
+  font-size: 18px;
+}
+.r-repetir p {
+  display: -webkit-box;
+  overflow: hidden;
+  margin-top: 3px;
+  color: var(--suave);
+  font-size: 13px;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.r-repetir .t-boton {
+  width: auto;
+  min-height: 44px;
+  margin-top: 12px;
+  padding-inline: 22px;
+  font-size: 14.5px;
+}
+.r-cerrar-repetir {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--suave);
+}
+
+/* ---------- En la mesa ---------- */
+.r-mesa {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  padding: 8px 8px 8px 18px;
+  animation: surgir 0.3s var(--entra);
+}
+.r-mesa p {
+  align-self: center;
+}
+.r-mesa > div {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-left: -10px;
+}
+.r-mesa > div button {
+  min-height: 46px;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: var(--sombra-1);
+  color: var(--tinta);
+  font-size: 14px;
+  transition: scale 0.35s var(--resorte-vivo);
+}
+.r-mesa > div button:active {
+  scale: 0.95;
+}
+.r-tiempo {
+  animation: surgir 0.25s ease-out;
+}
+
+/* ---------- Ficha del plato ---------- */
+.r-cabecera {
+  position: sticky;
+  z-index: 4;
+  top: 0;
+  display: grid;
+  height: 64px;
+  place-items: center;
+  margin-bottom: -64px;
+  padding: 8px 68px 0;
+  border-bottom: var(--pelo) solid var(--separador);
+  background: var(--fondo);
+  font-family: var(--serif);
+  font-size: 16px;
+  opacity: 0;
+  pointer-events: none;
+  translate: 0 -100%;
+  transition:
+    opacity 0.2s,
+    translate 0.3s var(--entra);
+}
+.r-cabecera b {
+  overflow: hidden;
+  max-width: 100%;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.r-cabecera.r-visible {
+  opacity: 1;
+  translate: 0 0;
+}
+/* La foto se queda atrás al subir. */
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .r-ficha-foto img {
+      animation: profundidad linear both;
+      animation-range: 0 320px;
+      animation-timeline: scroll(nearest);
+    }
+  }
+}
+@keyframes profundidad {
+  to {
+    scale: 1.1;
+    translate: 0 26%;
+  }
+}
+.r-grupo legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.r-resuelto legend span {
+  color: #12713f;
+  font-weight: 700;
+  animation: surgir 0.25s var(--entra);
+}
+.r-grupo > div {
+  transition: box-shadow 0.2s;
+}
+.r-grupo label {
+  transition: font-weight 0.15s;
+}
+.r-grupo label:has(input:checked) {
+  font-weight: 650;
+}
+.r-grupo input:checked {
+  animation: salto 0.28s var(--entra);
+}
+.r-pendiente > div {
+  animation: sacudir 0.3s ease-out;
+}
+.r-avance {
+  display: flex;
+  gap: 5px;
+}
+.r-avance i {
+  flex: 1;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--relleno-fuerte);
+  transition: background-color 0.3s;
+}
+.r-avance i.r-hecho {
+  background: var(--marca);
+}
+.r-comprar .t-cantidad output {
+  animation: salto 0.28s var(--entra);
+}
+.t-boton.r-falta {
+  background: var(--relleno-fuerte);
+  color: var(--tinta);
+}
+.t-boton.r-lista {
+  animation: completo 0.4s var(--entra);
+}
+@keyframes completo {
+  45% {
+    scale: 1.045;
+  }
+}
+
+/* ---------- Pedido en pasos ---------- */
+.r-contenedor {
+  display: contents;
+}
+.t-bolsa.r-columna {
+  min-height: 100%;
+  padding-bottom: 0;
+}
+.r-columna > .t-pie-ventana {
+  margin: auto -20px 0;
+}
+.r-paso-adelante {
+  animation: desde-derecha 0.34s var(--entra);
+}
+.r-paso-atras {
+  animation: desde-izquierda 0.34s var(--entra);
+}
+@keyframes desde-derecha {
+  from {
+    opacity: 0;
+    translate: 36px 0;
+  }
+}
+@keyframes desde-izquierda {
+  from {
+    opacity: 0;
+    translate: -36px 0;
+  }
+}
+.t-bolsa h2:has(.r-volver) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.r-volver {
+  display: grid;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border: 0;
+  border-radius: 999px;
+  background: var(--relleno);
+  transition: scale 0.35s var(--resorte-vivo);
+}
+.r-volver:active {
+  scale: 0.86;
+}
+.r-pasos {
+  display: grid;
+  flex: none;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin: -6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.r-pasos li {
+  display: grid;
+  gap: 5px;
+  color: var(--suave);
+  font-size: 11.5px;
+}
+.r-pasos i {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--relleno-fuerte);
+}
+.r-pasos .r-hecho i {
+  background: var(--marca);
+}
+.r-pasos .r-actual {
+  color: var(--tinta);
+  font-weight: 700;
+}
+.r-pasos .r-actual i {
+  background: linear-gradient(90deg, var(--marca) 100%, var(--relleno-fuerte) 0);
+  animation: llenar 0.5s var(--entra);
+}
+@keyframes llenar {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+.r-columna .t-lineas {
+  flex: none;
+}
+.t-lineas li {
+  animation: surgir 0.24s var(--entra);
+}
+.t-lineas li.r-saliendo {
+  animation: irse 0.24s var(--sale) forwards;
+}
+@keyframes irse {
+  to {
+    opacity: 0;
+    translate: -48px 0;
+  }
+}
+.t-lineas .t-cantidad output {
+  animation: salto 0.28s var(--entra);
+}
+.r-antojos {
+  display: grid;
+  flex: none;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+.r-antojos h3 {
+  font-size: 18px;
+}
+.r-antojos ul {
+  display: flex;
+  overflow-x: auto;
+  gap: 10px;
+  margin: 0 -20px;
+  padding: 0 20px 4px;
+  scroll-padding-inline: 20px;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+.r-antojos li {
+  position: relative;
+  display: flex;
+  flex: 0 0 128px;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 6px 10px;
+  border-radius: var(--r-l);
+  background: var(--tarjeta);
+  scroll-snap-align: start;
+  animation: surgir 0.28s var(--entra);
+}
+.r-antojos img {
+  width: 100%;
+  height: 92px;
+  margin-bottom: 4px;
+  border-radius: calc(var(--r-l) - 6px);
+  object-fit: cover;
+}
+.r-antojos li span {
+  display: -webkit-box;
+  overflow: hidden;
+  padding-inline: 4px;
+  font-size: 12.5px;
+  line-height: 1.3;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.r-antojos li b {
+  margin-top: auto;
+  padding-inline: 4px;
+  font-size: 13px;
+}
+.r-antojos li button {
+  position: absolute;
+  top: 58px;
+  right: 10px;
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border: 0;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: var(--sombra-2);
+  transition: scale 0.35s var(--resorte-vivo);
+}
+.r-antojos li button:active {
+  scale: 0.82;
+}
+.r-surge {
+  flex: none;
+  animation: surgir 0.25s var(--entra);
+}
+
+/* ---------- Pedido mínimo ---------- */
+.r-minimo {
+  display: grid;
+  gap: 7px;
+  font-size: 13px;
+}
+.r-minimo > span {
+  display: block;
+  overflow: hidden;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--relleno-fuerte);
+}
+.r-minimo i {
+  display: block;
+  height: 100%;
+  background: var(--marca);
+  transform-origin: left;
+  transition: scale 0.6s var(--entra);
+}
+.r-minimo-listo {
+  color: #12713f;
+  font-weight: 600;
+}
+.r-minimo-listo i {
+  background: #1c7c46;
+}
+.t-flotante .r-minimo {
+  margin-bottom: 8px;
+  padding: 10px 18px 12px;
+  border-radius: var(--r-l);
+  background: #fff;
+  box-shadow: var(--sombra-2);
+  text-align: center;
+}
+.t-flotante .r-contador {
+  animation: salto 0.35s var(--entra);
+}
+
+/* ---------- Enviado ---------- */
+.r-listo {
+  flex: none;
+  align-self: center;
+  fill: none;
+  stroke: #1c7c46;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 3.5;
+}
+.r-listo circle {
+  stroke-dasharray: 164;
+  animation: trazar-aro 0.55s var(--entra) backwards;
+  rotate: -90deg;
+  transform-origin: 28px 28px;
+}
+.r-listo path {
+  stroke-dasharray: 36;
+  animation: trazar-chulo 0.35s var(--entra) 0.4s backwards;
+}
+@keyframes trazar-aro {
+  from {
+    stroke-dashoffset: 164;
+  }
+}
+@keyframes trazar-chulo {
+  from {
+    stroke-dashoffset: 36;
+  }
+}
+.r-siguiente {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  counter-reset: paso;
+  list-style: none;
+}
+.r-siguiente li {
+  display: flex;
+  gap: 10px;
+  font-size: 14px;
+  counter-increment: paso;
+  animation: levantar 0.4s var(--entra) backwards;
+}
+.r-siguiente li:nth-child(1) {
+  animation-delay: 0.45s;
+}
+.r-siguiente li:nth-child(2) {
+  animation-delay: 0.55s;
+}
+.r-siguiente li:nth-child(3) {
+  animation-delay: 0.65s;
+}
+.r-siguiente li::before {
+  display: grid;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--relleno);
+  content: counter(paso);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* ---------- Celular: la carta aparece antes ---------- */
+@media (max-width: 799px) {
+  .r-servicio {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+  .r-segmentos,
+  .r-mesa {
+    grid-column: 1 / -1;
+  }
+  .r-tiempo {
+    order: 2;
+    font-size: 12.5px;
+    line-height: 1.35;
+    text-align: left;
+  }
+  .r-reservar {
+    order: 3;
+    width: auto;
+    min-height: 42px;
+    padding-inline: 14px;
+    font-size: 13.5px;
+  }
+  .r-dia {
+    grid-template-columns: 108px minmax(0, 1fr);
+    margin-top: 12px;
+  }
+  .r-dia > img {
+    order: -1;
+    width: 108px;
+    height: 100%;
+    max-height: none;
+  }
+  .r-dia > div {
+    gap: 3px;
+    padding: 12px 14px 14px;
+  }
+  .r-dia h2 {
+    font-size: 18px;
+  }
+  .r-dia > div > p:not(.r-dia-rotulo, .r-dia-hora) {
+    display: -webkit-box;
+    overflow: hidden;
+    font-size: 12.5px;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+  .r-dia .r-dia-hora {
+    font-size: 12px;
+  }
+  .r-dia .t-boton {
+    min-height: 42px;
+    margin-top: 6px;
+    padding-inline: 10px;
+    font-size: 13.5px;
+  }
+}
+@supports (corner-shape: squircle) {
+  .r-repetir,
+  .r-antojos li,
+  .r-antojos img,
+  .t-flotante .r-minimo {
+    corner-shape: squircle;
+  }
+}
+
+/* En celulares angostos las líneas del pedido respiran. */
+@media (max-width: 359px) {
+  .restaurante .t-lineas {
+    padding-inline: 10px;
+  }
+  .restaurante .t-lineas li {
+    grid-template-columns: 52px minmax(0, 1fr) auto;
+    gap: 8px;
+  }
+  .restaurante .t-lineas li.r-sin-foto {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .restaurante .t-lineas .t-linea-foto {
+    width: 52px;
+    height: 64px;
+  }
+  .restaurante .t-lineas .t-cantidad button {
+    width: 30px;
+  }
+}
+
+/* En pantallas bajas, cumplido el mínimo, ese aviso deja su sitio al pedido. */
+@media (max-height: 700px) {
+  .t-pie-ventana .r-minimo-listo {
+    display: none;
+  }
+}

@@ -1,0 +1,1500 @@
+/*
+ * Acabado inspirado en las guías de interfaz de Apple, sobre el mismo diseño:
+ * escala de letra, rejilla de 4 y 8, radios concéntricos, superficies sólidas sin bordes,
+ * zonas táctiles de 44 y movimiento con resorte. Se carga después de tienda.css.
+ */
+:root {
+  /* Radios: cada pieza interior usa el radio de fuera menos su margen. */
+  --r-s: 10px;
+  --r-m: 14px;
+  --r-l: 18px;
+  --r-xl: 22px;
+  --r-hoja: 30px;
+
+  /* Rellenos y líneas */
+  --tarjeta: #f1ece6;
+  --relleno: rgb(60 45 35 / 7%);
+  --relleno-fuerte: rgb(60 45 35 / 12%);
+  --separador: rgb(60 45 35 / 13%);
+  --pelo: 1px;
+  --suave: #6a625b;
+
+
+  /* Sombras en dos capas: una de contacto y otra de altura. */
+  --sombra-1: 0 1px 2px rgb(40 25 15 / 6%), 0 2px 8px rgb(40 25 15 / 5%);
+  --sombra-2: 0 2px 6px rgb(40 25 15 / 10%), 0 10px 28px -10px rgb(40 25 15 / 28%);
+
+  /* Resortes */
+  --resorte: cubic-bezier(0.2, 0, 0, 1);
+  --resorte-vivo: cubic-bezier(0.34, 1.3, 0.5, 1);
+}
+@supports (animation-timing-function: linear(0, 1)) {
+  :root {
+    --resorte: linear(0, 0.0418, 0.1362, 0.2511, 0.3681, 0.4774, 0.5743, 0.6575, 0.727, 0.7843, 0.8307, 0.8678, 0.8974, 0.9207, 0.9389, 0.9531, 0.9641, 0.9726, 0.9792, 0.9842, 0.988, 0.9909, 0.9931, 0.9948, 0.9961, 0.9971, 0.9978, 0.9984, 1);
+    --resorte-vivo: linear(0, 0.0529, 0.1748, 0.3245, 0.4756, 0.6129, 0.729, 0.8218, 0.8921, 0.9429, 0.9775, 0.9995, 1.0121, 1.0182, 1.0199, 1.019, 1.0166, 1.0136, 1.0106, 1.0079, 1.0055, 1.0036, 1.0022, 1.0012, 1.0005, 1, 0.9998, 0.9996, 1);
+  }
+}
+@media (min-resolution: 2dppx) {
+  :root {
+    --pelo: 0.5px;
+  }
+}
+
+/* ---------- Letra ---------- */
+body {
+  overflow-x: clip;
+  /* En equipos de Apple usa su letra del sistema; en los demás, Inter. */
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter Variable", system-ui, sans-serif;
+  font-size: 15px;
+  letter-spacing: -0.008em;
+  line-height: 1.4;
+}
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+p {
+  text-wrap: pretty;
+}
+:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--marca) 65%, transparent);
+  outline-offset: 2px;
+}
+::selection {
+  background: color-mix(in srgb, var(--marca) 22%, transparent);
+}
+
+/* ---------- Barra ---------- */
+.t-barra,
+.t-filtros {
+  background: none;
+}
+.t-barra::before,
+.t-filtros::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0 calc(50% - 50vw);
+  background: var(--fondo);
+  content: "";
+}
+.t-filtros {
+  border-bottom: 0;
+}
+.t-filtros::after {
+  position: absolute;
+  right: calc(50% - 50vw);
+  bottom: 0;
+  left: calc(50% - 50vw);
+  height: var(--pelo);
+  background: var(--separador);
+  content: "";
+}
+.t-nombre {
+  font-size: 17px;
+  letter-spacing: 0.14em;
+}
+.t-icono {
+  transition:
+    background-color 0.2s,
+    scale 0.4s var(--resorte-vivo);
+}
+.t-icono:hover {
+  background: var(--relleno);
+}
+.t-icono:active {
+  scale: 0.88;
+}
+.t-icono > span {
+  top: 2px;
+  right: 0;
+  border: 2px solid var(--fondo);
+  font-variant-numeric: tabular-nums;
+  line-height: 16px;
+  min-width: 20px;
+}
+
+/* Búsqueda */
+.t-buscar {
+  height: 44px;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.t-campo-buscar {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 6px 0 12px;
+  border-radius: var(--r-m);
+  background: var(--relleno);
+  color: var(--suave);
+}
+.t-campo-buscar:focus-within {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--marca) 28%, transparent);
+}
+.t-campo-buscar input {
+  flex: 1;
+  min-width: 0;
+  color: var(--tinta);
+  font-size: 17px;
+}
+.t-borrar {
+  display: grid;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border: 0;
+  background: none;
+  color: var(--blanco);
+}
+.t-borrar svg {
+  box-sizing: content-box;
+  padding: 3px;
+  border-radius: 999px;
+  background: #9a918a;
+}
+.t-cancelar {
+  flex: none;
+  height: 44px;
+  padding: 0 6px;
+  border: 0;
+  background: none;
+  color: var(--marca);
+  font-size: 16px;
+  font-weight: 500;
+}
+
+/* ---------- Portada ---------- */
+.t-monograma {
+  width: 76px;
+  height: 76px;
+  margin-top: -40px;
+  box-shadow: var(--sombra-2);
+  font-size: 23px;
+}
+.t-perfil {
+  gap: 4px;
+}
+.t-perfil h1 {
+  margin-top: 4px;
+  font-size: clamp(34px, 9vw, 64px);
+  line-height: 1.08;
+}
+.t-frase {
+  font-size: 15px;
+  line-height: 1.4;
+}
+.t-meta {
+  margin-top: 4px;
+  font-size: 13px;
+}
+.t-enlaces {
+  margin-top: 12px;
+  /* Deja sitio a la sombra. */
+  padding: 2px 1px 6px;
+}
+.t-enlaces :is(a, button) {
+  min-height: 64px;
+  gap: 5px;
+  border: 0;
+  border-radius: var(--r-l);
+  background: var(--blanco);
+  box-shadow: var(--sombra-1);
+  font-size: 12px;
+  transition:
+    box-shadow 0.25s,
+    scale 0.4s var(--resorte-vivo),
+    translate 0.4s var(--resorte);
+}
+.t-enlaces :is(a, button):hover {
+  border-color: var(--separador);
+  box-shadow: var(--sombra-2);
+  translate: 0 -1px;
+}
+.t-enlaces :is(a, button):active {
+  scale: 0.95;
+}
+
+/* ---------- Categorías ---------- */
+main {
+  padding-top: 8px;
+}
+.t-filtros > div {
+  gap: 8px;
+  padding-block: 10px;
+}
+.t-filtros button {
+  position: relative;
+  min-height: 36px;
+  height: 36px;
+  padding: 0 16px;
+  border: 0;
+  background: var(--relleno);
+  font-size: 14.5px;
+  font-weight: 500;
+  scroll-margin-inline: 16px;
+}
+/* La píldora mide 36, pero el dedo dispone de 44. */
+.t-filtros button::after {
+  position: absolute;
+  inset: -4px 0;
+  content: "";
+}
+.t-filtros button:hover {
+  background: var(--relleno-fuerte);
+}
+.t-filtros button[aria-pressed="true"] {
+  background: var(--tinta);
+  font-weight: 600;
+}
+.t-filtros .t-abrir-filtros {
+  border: 0;
+}
+.t-con-pildora .t-pildora {
+  top: 0;
+  height: 36px;
+  transition:
+    translate 0.5s var(--resorte-vivo),
+    width 0.5s var(--resorte);
+}
+.t-con-pildora button[aria-pressed="true"],
+.t-con-pildora button[aria-pressed="true"]:hover {
+  background: transparent;
+}
+.t-resultados button {
+  min-height: 32px;
+  background: var(--relleno);
+  font-size: 13px;
+}
+
+/* ---------- Rejilla ---------- */
+.t-rejilla {
+  gap: 28px 12px;
+  padding-top: 16px;
+}
+.t-tarjeta a {
+  gap: 2px;
+}
+.t-tarjeta-foto,
+.t-rapida {
+  border-radius: var(--r-l);
+}
+.t-tarjeta-foto {
+  margin-bottom: 10px;
+  isolation: isolate;
+}
+.t-tarjeta a > span:not(.t-tarjeta-foto) {
+  padding-inline: 4px;
+}
+.t-tarjeta-nombre {
+  font-size: 15px;
+  line-height: 1.33;
+}
+.t-precio {
+  column-gap: 6px;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+.t-tarjeta-detalle {
+  min-height: 18px;
+  font-size: 12.5px;
+}
+.t-sello {
+  z-index: 2;
+  padding: 4px 10px;
+  background: #fff;
+  font-size: 12px;
+  line-height: 16px;
+}
+.t-sello-marca {
+  background: var(--marca);
+}
+.t-tarjeta > .t-corazon,
+.t-mas {
+  width: 36px;
+  height: 36px;
+  background: #fff;
+  box-shadow: var(--sombra-1);
+}
+.t-tarjeta > .t-corazon {
+  top: 8px;
+  right: 8px;
+}
+.t-mas {
+  margin: 0 8px 8px 0;
+}
+/* 36 a la vista, 44 para tocar. */
+.t-tarjeta > .t-corazon::after,
+.t-mas::after {
+  position: absolute;
+  inset: -4px;
+  border-radius: 999px;
+  content: "";
+}
+.t-mas {
+  position: relative;
+}
+.t-mas-listo {
+  background: #1c7c46;
+}
+.t-rapida-tallas {
+  width: calc(100% - 12px);
+  margin: 0 6px 6px;
+  padding: 12px 8px;
+  border-radius: calc(var(--r-l) - 4px);
+  background: #fff;
+}
+.t-rapida-tallas p {
+  font-size: 13px;
+}
+.t-rapida-tallas button {
+  min-width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: var(--r-s);
+  box-shadow: var(--sombra-1);
+}
+.t-vuelo {
+  border-radius: var(--r-l);
+}
+
+/* ---------- Botones ---------- */
+.t-boton {
+  min-height: 50px;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.012em;
+  transition:
+    filter 0.2s,
+    background-color 0.2s,
+    scale 0.4s var(--resorte-vivo);
+}
+.t-boton:active:not(:disabled) {
+  scale: 0.96;
+}
+.t-boton-linea {
+  border-color: transparent;
+  background: var(--relleno);
+}
+.t-boton-linea:hover:not(:disabled) {
+  background: var(--relleno-fuerte);
+  filter: none;
+}
+.t-texto-boton {
+  min-height: 44px;
+  color: var(--marca);
+  font-size: 15px;
+  text-decoration: none;
+}
+.t-texto-boton:hover {
+  text-decoration: underline;
+}
+.t-flotante {
+  right: 12px;
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  left: 12px;
+}
+.t-flotante .t-boton {
+  min-height: 58px;
+  box-shadow:
+    0 2px 8px rgb(40 10 15 / 18%),
+    0 16px 32px -12px color-mix(in srgb, var(--marca) 70%, transparent);
+  font-variant-numeric: tabular-nums;
+}
+.t-aviso {
+  border-radius: 999px;
+  background: #1e1814;
+  box-shadow: var(--sombra-2);
+  font-size: 14px;
+  font-weight: 500;
+}
+.t-aviso:empty {
+  box-shadow: none;
+}
+
+/* ---------- Información ---------- */
+.t-info article {
+  border: 0;
+  border-radius: var(--r-xl);
+  box-shadow: var(--sombra-1);
+  font-size: 14.5px;
+}
+.t-info h2 {
+  font-size: 22px;
+}
+.t-pagos li {
+  border: 0;
+  background: var(--relleno);
+}
+
+/* ---------- Hojas ---------- */
+.t-dialogo {
+  transition:
+    translate 0.28s var(--sale),
+    opacity 0.28s var(--sale),
+    overlay 0.28s allow-discrete,
+    display 0.28s allow-discrete;
+}
+.t-dialogo[open] {
+  transition:
+    translate 0.55s var(--resorte),
+    opacity 0.25s ease-out,
+    overlay 0.55s allow-discrete,
+    display 0.55s allow-discrete;
+}
+.t-dialogo[open]::backdrop {
+  background: rgb(20 14 10 / 42%);
+}
+/* En el celular todas suben desde abajo y se pueden arrastrar para cerrarlas. */
+.t-dialogo-ficha,
+.t-dialogo-hoja,
+.t-dialogo-lado,
+.t-dialogo-centro {
+  --desde: 0 100%;
+  width: 100%;
+  max-width: 100%;
+  max-height: 94dvh;
+  margin: auto auto 0;
+  border-radius: var(--r-hoja) var(--r-hoja) 0 0;
+  box-shadow: 0 -8px 40px rgb(0 0 0 / 18%);
+}
+.t-dialogo-lado {
+  height: 94dvh;
+}
+.t-asa {
+  position: sticky;
+  z-index: 7;
+  top: 0;
+  display: flex;
+  height: 24px;
+  justify-content: center;
+  margin: 0 64px -24px;
+  padding-top: 6px;
+  cursor: grab;
+  touch-action: none;
+}
+.t-asa:active {
+  cursor: grabbing;
+}
+.t-asa::before {
+  width: 38px;
+  height: 5px;
+  border-radius: 999px;
+  background: rgb(90 75 65 / 28%);
+  content: "";
+}
+.t-dialogo-ficha .t-asa::before {
+  background: rgb(255 255 255 / 85%);
+  box-shadow: 0 0 6px rgb(0 0 0 / 35%);
+}
+.t-dialogo-visor .t-asa {
+  display: none;
+}
+.t-cerrar {
+  top: 10px;
+  display: grid;
+  width: 44px;
+  height: 44px;
+  margin: 10px 10px -54px 0;
+  background: none;
+  box-shadow: none;
+  color: #4d443e;
+  transition: scale 0.4s var(--resorte-vivo);
+}
+.t-cerrar::before {
+  position: absolute;
+  z-index: -1;
+  inset: 6px;
+  border-radius: 999px;
+  background: var(--tarjeta);
+  content: "";
+}
+.t-cerrar svg {
+  width: 17px;
+  height: 17px;
+  stroke-width: 2.4;
+}
+.t-cerrar:active {
+  scale: 0.86;
+}
+.t-pie-ventana {
+  padding-top: 12px;
+  border-top: var(--pelo) solid var(--separador);
+  background: var(--fondo);
+}
+
+/* ---------- Ficha ---------- */
+.t-ampliar,
+.t-flecha {
+  background: #fff;
+}
+.t-ampliar {
+  width: 36px;
+  height: 36px;
+}
+.t-ficha-cuerpo {
+  gap: 16px;
+  padding: 20px 20px 24px;
+}
+.t-ficha h2 {
+  font-size: 28px;
+  line-height: 1.15;
+}
+.t-precio-grande {
+  margin-top: 6px;
+  font-size: 22px;
+}
+.t-precio-grande em {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--marca) 12%, transparent);
+  font-size: 13px;
+  font-weight: 600;
+}
+.t-ficha-titulo .t-corazon {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: var(--relleno);
+}
+.t-descripcion {
+  font-size: 15px;
+}
+legend {
+  margin-bottom: 10px;
+  color: var(--suave);
+  font-size: 13px;
+}
+legend b {
+  color: var(--tinta);
+  font-weight: 600;
+}
+.t-talla span:not(.sr-only) {
+  min-width: 52px;
+  height: 46px;
+  border: 0;
+  border-radius: var(--r-m);
+  box-shadow: var(--sombra-1);
+  font-size: 15px;
+}
+.t-talla input:checked + span {
+  border-color: var(--tinta);
+  box-shadow: var(--sombra-2);
+}
+.t-talla input:disabled + span {
+  background: var(--relleno);
+  box-shadow: none;
+}
+.t-chip span {
+  height: 40px;
+  border: 0;
+  background: var(--relleno);
+  font-size: 14.5px;
+}
+/* Datos y preguntas: listas agrupadas. */
+.t-datos,
+.t-acordeones {
+  /* "clip" recorta las esquinas sin dejar que la lista se aplaste. */
+  overflow: clip;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--r-l);
+  background: var(--blanco);
+}
+.t-datos div {
+  padding: 12px 0;
+  border-bottom: var(--pelo) solid var(--separador);
+  font-size: 14px;
+}
+.t-datos div:last-child,
+.t-acordeon:last-child {
+  border-bottom: 0;
+}
+.t-datos + .t-acordeones {
+  margin-top: 0;
+  border-top: 0;
+}
+.t-acordeon {
+  border-bottom: var(--pelo) solid var(--separador);
+}
+.t-acordeon summary {
+  min-height: 50px;
+  font-size: 15px;
+}
+.t-acordeon summary svg:last-child {
+  color: var(--suave);
+  transition: rotate 0.4s var(--resorte);
+}
+.t-tabla :is(th, td) {
+  border-bottom: var(--pelo) solid var(--separador);
+}
+.t-mi-talla {
+  background: var(--relleno);
+}
+.t-similares h3 {
+  font-size: 20px;
+}
+.t-similares img {
+  border-radius: var(--r-m);
+}
+.t-similares button {
+  transition: scale 0.4s var(--resorte-vivo);
+}
+.t-similares button:active {
+  scale: 0.96;
+}
+.t-pedir > div button {
+  border: 0;
+  border-radius: var(--r-m);
+  box-shadow: var(--sombra-1);
+  font-size: 16px;
+}
+.t-agregado,
+.t-pedir p {
+  font-size: 14px;
+}
+.t-visor-pasos {
+  background: #fff;
+}
+
+/* El precio del botón no se parte en dos renglones. */
+.t-ficha .t-pie-ventana .t-boton-marca {
+  flex: 2;
+  padding-inline: 12px;
+  white-space: nowrap;
+}
+.t-ficha .t-pie-ventana .t-boton-linea {
+  padding-inline: 14px;
+  white-space: nowrap;
+}
+/* Ya agregada: «Seguir viendo» ocupa solo lo que necesita. */
+.t-ficha .t-agregado + .t-dos > .t-boton-linea {
+  flex: none;
+  width: auto;
+}
+.t-ficha .t-agregado + .t-dos > .t-boton {
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+/* En celulares angostos el total no cabe al lado: van uno sobre otro. */
+@media (max-width: 389px) {
+  .t-ficha .t-agregado + .t-dos {
+    flex-direction: column-reverse;
+  }
+  .t-ficha .t-agregado + .t-dos > .t-boton {
+    flex: none;
+  }
+}
+
+/* ---------- Filtros ---------- */
+.t-filtrar-cuerpo {
+  padding-top: 26px;
+}
+.t-filtrar h2,
+.t-bolsa h2,
+.t-compartir h2 {
+  font-size: 24px;
+  line-height: 32px;
+}
+.t-interruptor {
+  min-height: 56px;
+  padding: 0 12px 0 16px;
+  border: 0;
+  border-radius: var(--r-l);
+  background: var(--blanco);
+}
+.t-interruptor input {
+  width: 51px;
+  height: 31px;
+  background: var(--relleno-fuerte);
+}
+.t-interruptor input::before {
+  top: 2px;
+  left: 2px;
+  width: 27px;
+  height: 27px;
+  box-shadow: 0 3px 8px rgb(0 0 0 / 18%);
+  transition:
+    translate 0.45s var(--resorte-vivo),
+    width 0.2s;
+}
+.t-interruptor input:active::before {
+  width: 32px;
+}
+.t-interruptor input:checked {
+  background: var(--marca);
+}
+.t-interruptor input:checked::before {
+  translate: 20px 0;
+}
+.t-interruptor input:checked:active::before {
+  translate: 15px 0;
+}
+
+/* ---------- Pedido ---------- */
+.t-bolsa h2 {
+  padding-top: 22px;
+  background: var(--fondo);
+}
+.t-vacia h2 {
+  background: none;
+}
+.t-lineas {
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--r-xl);
+  background: var(--blanco);
+}
+.t-lineas li {
+  padding: 14px 0;
+  border-bottom: var(--pelo) solid var(--separador);
+}
+.t-lineas li:last-child {
+  border-bottom: 0;
+}
+.t-linea-foto {
+  /* Radio de la lista menos su margen. */
+  border-radius: var(--r-s);
+}
+.t-cantidad {
+  border: 0;
+  background: var(--relleno);
+}
+.t-cantidad button {
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  transition: scale 0.35s var(--resorte-vivo);
+}
+.t-cantidad button:active {
+  scale: 0.8;
+}
+.t-cantidad output {
+  font-variant-numeric: tabular-nums;
+}
+/* Control segmentado: el fondo blanco se desliza a la opción elegida. */
+.t-segmentos {
+  position: relative;
+  gap: 0;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--relleno);
+  isolation: isolate;
+}
+.t-segmentos::before {
+  position: absolute;
+  z-index: -1;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: calc(50% - 3px);
+  border-radius: 999px;
+  background: var(--blanco);
+  box-shadow: var(--sombra-2);
+  content: "";
+  transition: translate 0.45s var(--resorte-vivo);
+}
+.t-segmentos:has(label:nth-child(2) input:checked)::before {
+  translate: 100% 0;
+}
+.t-segmentos span,
+.t-segmentos input:checked + span {
+  min-height: 40px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  box-shadow: none;
+  font-size: 14px;
+}
+.t-segmentos input:checked + span {
+  font-weight: 600;
+}
+.t-grupo {
+  overflow: clip;
+  /* En una columna flexible, que no se aplaste. */
+  flex: none;
+  border: 0;
+  border-radius: var(--r-l);
+  background: var(--blanco);
+}
+.t-grupo > * + * {
+  border-top: var(--pelo) solid var(--separador);
+}
+.t-grupo .t-campo {
+  gap: 0;
+  padding: 10px 16px 6px;
+  color: var(--suave);
+  font-size: 12.5px;
+  transition: background-color 0.2s;
+}
+.t-grupo .t-campo:focus-within {
+  background: color-mix(in srgb, var(--marca) 4%, var(--blanco));
+}
+.t-grupo .t-campo input {
+  min-height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  outline: 0;
+  background: none;
+  color: var(--tinta);
+  font-size: 17px;
+}
+.t-grupo .t-campo:has(input[aria-invalid="true"]) {
+  background: color-mix(in srgb, #b3261e 6%, var(--blanco));
+}
+.t-grupo .t-error {
+  padding-bottom: 4px;
+  font-size: 13px;
+}
+.t-grupo .t-recoger {
+  padding: 14px 16px;
+  border-radius: 0;
+  background: none;
+  font-size: 14px;
+}
+.t-campo textarea {
+  border: 0;
+  border-radius: var(--r-l);
+  padding: 12px 16px;
+  font-size: 17px;
+}
+.t-deshacer {
+  border-radius: var(--r-m);
+  background: var(--relleno);
+}
+.t-total b {
+  font-size: 24px;
+  letter-spacing: -0.02em;
+}
+.t-chat {
+  border-radius: var(--r-xl);
+}
+.t-compartir {
+  padding-top: 28px;
+}
+.t-qr {
+  border: 0;
+  border-radius: var(--r-xl);
+  box-shadow: var(--sombra-1);
+}
+.t-sin-resultados li img {
+  border-radius: var(--r-m);
+}
+
+/* Esquinas continuas donde el navegador las permite. */
+@supports (corner-shape: squircle) {
+  .t-tarjeta-foto,
+  .t-rapida,
+  .t-info article,
+  .t-lineas,
+  .t-grupo,
+  .t-datos,
+  .t-acordeones,
+  .t-interruptor,
+  .t-enlaces :is(a, button),
+  .t-qr,
+  .t-dialogo-ficha,
+  .t-dialogo-hoja,
+  .t-dialogo-lado,
+  .t-dialogo-centro {
+    corner-shape: squircle;
+  }
+  :root {
+    /* Una esquina continua necesita más radio para verse igual de redonda. */
+    --r-l: 28px;
+    --r-xl: 34px;
+    --r-hoja: 44px;
+  }
+}
+
+/* ---------- Pantallas angostas ---------- */
+@media (max-width: 359px) {
+  .t-boton {
+    padding-inline: 12px;
+    font-size: 14.5px;
+  }
+  .t-enlaces :is(a, button) {
+    font-size: 10.5px;
+  }
+  .t-rapida-tallas button {
+    min-width: 34px;
+    height: 36px;
+  }
+}
+
+/* ---------- Pantallas medianas y grandes ---------- */
+@media (min-width: 700px) {
+  .t-rejilla {
+    gap: 36px 20px;
+  }
+}
+@media (min-width: 800px) {
+  .t-portada {
+    gap: 64px;
+  }
+  .t-portada > img {
+    border-radius: var(--r-hoja);
+  }
+  .t-monograma {
+    margin: 0 0 4px;
+  }
+  .t-frase {
+    font-size: 17px;
+  }
+  .t-meta {
+    font-size: 14px;
+  }
+  .t-enlaces {
+    gap: 10px;
+  }
+  .t-enlaces :is(a, button) {
+    min-height: 44px;
+    gap: 8px;
+    padding: 0 16px;
+    border-radius: 999px;
+    corner-shape: round;
+    font-size: 14px;
+  }
+  .t-filtros > div {
+    padding-block: 12px;
+  }
+  .t-asa {
+    display: none;
+  }
+  .t-dialogo-ficha,
+  .t-dialogo-hoja,
+  .t-dialogo-centro {
+    --desde: 0 28px;
+    margin: auto;
+    border-radius: var(--r-hoja);
+    box-shadow: 0 30px 80px -20px rgb(0 0 0 / 40%);
+  }
+  .t-dialogo-ficha {
+    width: min(1000px, calc(100% - 64px));
+    height: min(740px, calc(100dvh - 64px));
+    max-height: calc(100dvh - 64px);
+  }
+  .t-dialogo-hoja {
+    width: 480px;
+  }
+  .t-dialogo-centro {
+    width: 380px;
+    max-height: calc(100dvh - 64px);
+  }
+  /* El pedido es un panel flotante, separado de los bordes. */
+  .t-dialogo-lado {
+    --desde: calc(100% + 16px) 0;
+    width: 440px;
+    height: calc(100dvh - 24px);
+    max-height: calc(100dvh - 24px);
+    margin: 12px 12px 12px auto;
+    border-radius: var(--r-hoja);
+  }
+  .t-bolsa h2 {
+    padding-top: 18px;
+  }
+  .t-ficha-cuerpo {
+    padding: 36px 32px 24px;
+  }
+  .t-ficha-titulo {
+    padding-right: 40px;
+  }
+  .t-ficha h2 {
+    font-size: 34px;
+  }
+  .t-ficha .t-pie-ventana {
+    padding: 16px 32px 20px;
+  }
+  .t-similares ul {
+    margin: 0 -32px;
+    padding-inline: 32px;
+    scroll-padding: 32px;
+  }
+}
+@media (min-width: 1040px) {
+  .t-rejilla {
+    gap: 44px 24px;
+  }
+  .t-tarjeta-nombre,
+  .t-precio {
+    font-size: 16px;
+  }
+  .t-tarjeta-detalle {
+    font-size: 13px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ================ Tarjetas sin bordes ================ */
+.t-enlaces :is(a, button),
+.t-info article,
+.t-datos,
+.t-acordeones,
+.t-lineas,
+.t-grupo,
+.t-interruptor,
+.t-campo textarea,
+.t-talla span:not(.sr-only),
+.t-pedir > div button,
+.t-rapida-tallas button {
+  border: 0;
+  background: var(--tarjeta);
+  box-shadow: none;
+}
+.t-enlaces :is(a, button):hover {
+  background: #eae3da;
+  box-shadow: none;
+}
+.t-talla span:not(.sr-only):hover,
+.t-pedir > div button:hover:not(:disabled),
+.t-rapida-tallas button:hover:not(:disabled) {
+  background: #e7e0d7;
+}
+.t-talla input:checked + span,
+.t-talla input:checked + span:hover {
+  background: var(--tinta);
+  box-shadow: none;
+}
+.t-pedir > div button:hover:not(:disabled),
+.t-rapida-tallas button:hover:not(:disabled) {
+  background: var(--tinta);
+  color: var(--blanco);
+}
+.t-talla input:disabled + span,
+.t-pedir > div button:disabled,
+.t-rapida-tallas button:disabled {
+  background: var(--tarjeta);
+  opacity: 0.7;
+}
+.t-falta .t-talla input:not(:disabled) + span {
+  box-shadow: inset 0 0 0 1.5px #b3261e;
+}
+.t-pagos li {
+  background: #fff;
+}
+.t-info .t-boton-linea {
+  background: #fff;
+}
+.t-qr {
+  border: 0;
+  background: #fff;
+  box-shadow: none;
+}
+.t-grupo .t-campo:focus-within {
+  background: color-mix(in srgb, var(--marca) 7%, var(--tarjeta));
+}
+.t-grupo .t-campo:has(input[aria-invalid="true"]) {
+  background: color-mix(in srgb, #b3261e 10%, var(--tarjeta));
+}
+.t-grupo .t-campo input {
+  background: none;
+}
+@media (hover: hover) {
+  .t-tarjeta:hover .t-tarjeta-foto {
+    box-shadow: none;
+  }
+}
+
+/* ================ Barras de desplazamiento ================ */
+/* La ventana recorta su contenido: nada se asoma fuera de las esquinas. */
+.t-dialogo {
+  overflow: hidden;
+}
+/* El canal de la página se oscurece junto con el resto al abrir una ventana. */
+html {
+  background: var(--fondo);
+  transition: background-color 0.28s;
+}
+html:has(dialog[open]) {
+  background: #9b9693;
+}
+body {
+  background: var(--fondo);
+}
+/* Con el dedo las ventanas se deslizan sin barra, como en iOS. */
+@media (pointer: coarse) {
+  .t-dialogo-caja,
+  .t-ficha-cuerpo,
+  .t-similares ul {
+    scrollbar-width: none;
+  }
+}
+/* Con ratón (Chrome, Edge y Safari): una píldora fina, sin canal ni flechas, que engorda al señalarla. */
+@media (pointer: fine) {
+@supports selector(::-webkit-scrollbar) {
+  html,
+  .t-dialogo-caja,
+  .t-ficha-cuerpo,
+  .t-similares ul,
+  .t-tabla,
+  .t-visor-marco,
+  .t-campo textarea {
+    scrollbar-color: auto;
+    scrollbar-width: auto;
+  }
+  ::-webkit-scrollbar {
+    width: 12px;
+    height: 12px;
+  }
+  ::-webkit-scrollbar-track,
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-button {
+    display: none;
+  }
+  ::-webkit-scrollbar-thumb {
+    min-width: 48px;
+    min-height: 48px;
+    border: 4px solid transparent;
+    border-radius: 999px;
+    background-clip: content-box;
+    background-color: rgb(60 45 35 / 24%);
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    border-width: 3px;
+    background-color: rgb(60 45 35 / 44%);
+  }
+  ::-webkit-scrollbar-thumb:active {
+    border-width: 3px;
+    background-color: rgb(60 45 35 / 58%);
+  }
+  /* El recorrido empieza y termina antes de las esquinas redondeadas. */
+  .t-dialogo-caja::-webkit-scrollbar-track {
+    margin-block: 62px 10px;
+  }
+  .t-ficha-cuerpo::-webkit-scrollbar-track {
+    margin-block: 62px 6px;
+  }
+  .t-similares ul::-webkit-scrollbar {
+    height: 10px;
+  }
+  .t-similares ul::-webkit-scrollbar-track {
+    margin-inline: 20px;
+  }
+  .t-visor-marco::-webkit-scrollbar-thumb {
+    background-color: rgb(255 255 255 / 45%);
+  }
+  /* El recorrido termina donde empiezan los botones fijos. */
+  .t-dialogo-lado .t-dialogo-caja::-webkit-scrollbar-track {
+    margin-bottom: 124px;
+  }
+  .t-dialogo-hoja .t-dialogo-caja::-webkit-scrollbar-track,
+  .t-dialogo-ficha .t-dialogo-caja::-webkit-scrollbar-track {
+    margin-bottom: 86px;
+  }
+}
+}
+/* Firefox. */
+@supports not selector(::-webkit-scrollbar) {
+  html,
+  .t-dialogo-caja,
+  .t-ficha-cuerpo,
+  .t-similares ul,
+  .t-tabla,
+  .t-campo textarea {
+    scrollbar-color: rgb(60 45 35 / 30%) transparent;
+    scrollbar-width: thin;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    transition: none;
+  }
+}
+
+/* ================ Portada ================ */
+/* En el celular se ve como antes: el contenedor de acciones no ocupa sitio. */
+.t-portada-acciones {
+  display: contents;
+}
+.t-ver {
+  display: none;
+}
+.t-portada-acciones > .t-enlaces {
+  animation: levantar 0.6s var(--entra) 0.42s backwards;
+}
+/* En computador es una sola pieza: texto sobre el color cálido y la foto fundida a la derecha. */
+@media (min-width: 800px) {
+  .t-portada {
+    position: relative;
+    grid-template-columns: minmax(0, 1fr);
+    min-height: clamp(430px, 56vh, 510px);
+    align-items: center;
+    gap: 0;
+    overflow: hidden;
+    margin: 4px 0 16px;
+    padding: 0;
+    border-radius: var(--r-hoja);
+    background: var(--tarjeta);
+  }
+  .t-portada > img {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 64%;
+    max-width: none;
+    height: 100%;
+    order: 0;
+    margin: 0;
+    border-radius: 0;
+    mask-image: linear-gradient(90deg, transparent, #000 44%);
+    object-position: 50% 64%;
+  }
+  .t-perfil {
+    position: relative;
+    z-index: 1;
+    width: min(620px, 60%);
+    justify-items: start;
+    gap: 10px;
+    padding: 40px clamp(32px, 4.4vw, 64px);
+  }
+  .t-monograma {
+    width: 60px;
+    height: 60px;
+    margin: 0;
+    border-color: #fff;
+    font-size: 19px;
+  }
+  .t-perfil h1 {
+    margin-top: 8px;
+    font-size: clamp(48px, 5.6vw, 86px);
+    line-height: 1;
+  }
+  .t-frase {
+    max-width: 30ch;
+    color: #514942;
+    font-size: 18px;
+    line-height: 1.45;
+  }
+  .t-meta {
+    gap: 8px 14px;
+    margin-top: 2px;
+    color: #4a433d;
+  }
+  .t-estado {
+    padding: 6px 14px 6px 12px;
+    border-radius: 999px;
+    background: #fff;
+  }
+  .t-portada-acciones {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-top: 18px;
+  }
+  .t-ver {
+    display: inline-flex;
+    width: auto;
+    padding: 0 22px 0 26px;
+  }
+  .t-ver svg {
+    transition: translate 0.4s var(--resorte-vivo);
+  }
+  .t-ver:hover svg {
+    translate: 0 3px;
+  }
+  /* Los accesos quedan como botones redondos junto al principal. */
+  .t-portada-acciones > .t-enlaces {
+    display: flex;
+    width: auto;
+    flex-wrap: wrap;
+    gap: 8px;
+    overflow: visible;
+    margin: 0;
+    padding: 0;
+    animation: none;
+  }
+  .t-enlaces :is(a, button) {
+    display: flex;
+    width: 50px;
+    height: 50px;
+    min-height: 50px;
+    justify-content: center;
+    padding: 0;
+    border-radius: 999px;
+    background: #fff;
+  }
+  .t-enlaces :is(a, button):hover {
+    background: #fff;
+    box-shadow: var(--sombra-2);
+    translate: 0 -2px;
+  }
+  .t-enlaces :is(a, button) span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .t-enlaces :is(a, button) {
+    position: relative;
+  }
+  .t-enlaces img,
+  .t-enlaces svg {
+    width: 22px;
+    height: 22px;
+  }
+}
+@media (min-width: 800px) and (max-width: 1039px) {
+  .t-portada > img {
+    width: 54%;
+    mask-image: linear-gradient(90deg, transparent, #000 55%);
+  }
+  .t-perfil {
+    width: 64%;
+  }
+}
+@media (min-width: 1600px) {
+  .t-pagina {
+    max-width: 1360px;
+  }
+}
+@supports (corner-shape: squircle) {
+  @media (min-width: 800px) {
+    .t-portada {
+      corner-shape: squircle;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .t-portada-acciones > .t-enlaces,
+  .t-ver svg {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* ================ Mapa ================ */
+/* Ocupa lo mismo que el texto, pero el dedo dispone de más alto. */
+.t-direccion::after {
+  position: absolute;
+  inset: -10px -4px;
+  content: "";
+}
+.t-direccion {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentcolor 35%, transparent);
+  text-underline-offset: 3px;
+  transition: color 0.2s;
+}
+.t-direccion:hover {
+  color: var(--tinta);
+  text-decoration-color: currentcolor;
+}
+.t-mapa {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 28px 20px calc(20px + env(safe-area-inset-bottom));
+}
+.t-mapa h2 {
+  padding-right: 52px;
+  font-size: 24px;
+  line-height: 32px;
+}
+.t-mapa-direccion {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: -4px;
+  font-size: 15px;
+  font-weight: 500;
+}
+.t-mapa .t-estado {
+  align-self: flex-start;
+  margin-top: -6px;
+  font-size: 13px;
+}
+.t-mapa-marco {
+  position: relative;
+  display: grid;
+  overflow: clip;
+  flex: none;
+  height: clamp(220px, 40dvh, 380px);
+  place-items: center;
+  border-radius: var(--r-l);
+  background: var(--tarjeta);
+  color: var(--suave);
+  font-size: 13px;
+  isolation: isolate;
+}
+.t-mapa-marco iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.t-info .t-ubicacion {
+  grid-column: 1 / -1;
+  overflow: clip;
+  gap: 0;
+  padding: 8px;
+}
+.t-ubicacion > .t-mapa-marco {
+  height: 260px;
+  background: #fff;
+}
+.t-ubicacion > div:last-child {
+  display: grid;
+  align-content: center;
+  gap: 12px;
+  padding: 18px 14px 14px;
+}
+@media (min-width: 700px) {
+  .t-info {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (min-width: 800px) {
+  .t-info .t-ubicacion {
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+    align-content: stretch;
+  }
+  .t-ubicacion > .t-mapa-marco {
+    height: 100%;
+    min-height: 340px;
+    /* Radio de la tarjeta menos su margen. */
+    border-radius: calc(var(--r-xl) - 6px);
+  }
+  .t-ubicacion > div:last-child {
+    padding: 28px 32px;
+  }
+  .t-dialogo-hoja.t-dialogo-mapa {
+    width: 640px;
+  }
+}
+@supports (corner-shape: squircle) {
+  .t-mapa-marco {
+    corner-shape: squircle;
+  }
+}

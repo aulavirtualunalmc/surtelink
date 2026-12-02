@@ -1,0 +1,161 @@
+---
+import "@fontsource-variable/bricolage-grotesque/opsz.css";
+import "@fontsource-variable/inter";
+import Mark from "../../../components/Mark.astro";
+import Restaurante from "../../../components/restaurante/Restaurante";
+import { site } from "../../../config/site";
+// La carta comparte el diseño de las tiendas y añade lo propio.
+import "../../../styles/tienda.css";
+import "../../../styles/tienda-acabado.css";
+import "../../../styles/restaurante.css";
+import { prepararRestaurante, slugs } from "../../../restaurantes/cargar";
+import { avisoPropina } from "../../../restaurantes/pedido";
+import { comoLlegar, mapaIncrustado } from "../../../tiendas/mapa";
+import { pesos, tablaHorario } from "../../../tiendas/pedido";
+
+export function getStaticPaths() {
+  return slugs.map((slug) => ({ params: { slug } }));
+}
+
+const { restaurante, vistaPrevia } = await prepararRestaurante(Astro.params.slug);
+const titulo = `${restaurante.nombre} · Carta y pedidos`;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const icono = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="32" fill="${restaurante.color}"/><text x="32" y="42" font-family="Arial" font-size="26" font-weight="700" text-anchor="middle" fill="#fff">${restaurante.iniciales}</text></svg>`;
+const pedidos = restaurante.plan !== "perfil";
+---
+
+<!doctype html>
+<html lang="es" style={`--marca: ${restaurante.color}`}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{titulo}</title>
+    <meta name="description" content={restaurante.frase} />
+    <meta name="theme-color" content="#fbf9f6" />
+    {restaurante.muestra && <meta name="robots" content="noindex" />}
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href={`data:image/svg+xml,${encodeURIComponent(icono)}`} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={titulo} />
+    <meta property="og:description" content={restaurante.frase} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={new URL(vistaPrevia, Astro.site).href} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body class="restaurante">
+    <a class="t-saltar" href="#carta">Ir a la carta</a>
+
+    {
+      restaurante.muestra && (
+        <p class="t-muestra">
+          <span>Muestra de {site.name} con platos y precios de ejemplo.</span>
+          <a href="/#contacto">Quiero la mía</a>
+        </p>
+      )
+    }
+
+    <div class="t-pagina">
+      <Restaurante client:load restaurante={restaurante} />
+
+      <section class="t-info" aria-label="Información del restaurante">
+        <article class="t-ubicacion" id="ubicacion">
+          <div class="t-mapa-marco">
+            <span aria-hidden="true">Cargando el mapa…</span>
+            {/* La dirección se pone al acercarse: antes no se descarga nada de Google. */}
+            <iframe data-mapa={mapaIncrustado(restaurante)} title={`Mapa de ${restaurante.nombre}`} referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+          </div>
+          <div>
+            <h2>Horario y ubicación</h2>
+            <dl>
+              {
+                tablaHorario(restaurante.horario).map((fila) => (
+                  <div>
+                    <dt>{fila.dias}</dt>
+                    <dd>{fila.horas}</dd>
+                  </div>
+                ))
+              }
+            </dl>
+            <p>{restaurante.direccion}, {restaurante.ciudad}</p>
+            <a class="t-boton t-boton-linea" href={comoLlegar(restaurante)} target="_blank" rel="noopener">
+              <img src="/logos/google-maps.svg" alt="" width="20" height="20" />
+              Cómo llegar
+            </a>
+          </div>
+        </article>
+
+        <article>
+          <h2>Cómo pedir</h2>
+          <ol>
+            {
+              pedidos ? (
+                <>
+                  <li>Elige tus platos y cómo los quieres.</li>
+                  <li>Envía el pedido armado por WhatsApp.</li>
+                  <li>El restaurante te confirma y lo prepara.</li>
+                </>
+              ) : (
+                <>
+                  <li>Mira la carta y sus precios.</li>
+                  <li>Pregunta o pide por WhatsApp.</li>
+                </>
+              )
+            }
+          </ol>
+        </article>
+
+        {
+          restaurante.domicilio && restaurante.servicios.includes("domicilio") && (
+            <article>
+              <h2>Domicilios</h2>
+              <dl>
+                {restaurante.domicilio.zonas.map((z) => (
+                  <div class="r-zona">
+                    <dt>{z.nombre}</dt>
+                    <dd>{z.valor ? pesos(z.valor) : "Gratis"}</dd>
+                  </div>
+                ))}
+              </dl>
+              <p>Pedido mínimo {pesos(restaurante.domicilio.minimo)}. Entrega en {restaurante.domicilio.tiempo}.</p>
+            </article>
+          )
+        }
+
+        <article>
+          <h2>Pagos</h2>
+          <ul class="t-pagos">
+            {restaurante.pagos.map((pago) => <li>{pago}</li>)}
+          </ul>
+          <p>{restaurante.impuestos}</p>
+        </article>
+      </section>
+
+      {restaurante.propina > 0 && <p class="r-legal">{avisoPropina(restaurante.nombre, restaurante.propina)}</p>}
+
+      <footer class="t-pie r-pie">
+        <a href={`/restaurante/${restaurante.slug}/carta/`}>Carta para imprimir</a>
+        <a href="/">
+          <Mark size="22px" />
+          Hecho con {site.name}
+        </a>
+      </footer>
+    </div>
+
+    <script>
+      const mapa = document.querySelector<HTMLIFrameElement>("iframe[data-mapa]");
+      if (mapa) {
+        const cerca = new IntersectionObserver(
+          ([entrada]) => {
+            if (!entrada?.isIntersecting) return;
+            mapa.src = mapa.dataset.mapa!;
+            cerca.disconnect();
+          },
+          { rootMargin: "250px" },
+        );
+        cerca.observe(mapa);
+      }
+    </script>
+  </body>
+</html>

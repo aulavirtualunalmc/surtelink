@@ -1,0 +1,15 @@
+---
+import { site } from "../config/site";
+import Mark from "./Mark.astro";
+
+interface Props {
+  size?: number;
+}
+
+const { size = 28 } = Astro.props;
+---
+
+<span class="logo" style={`--size: ${size}px`}>
+  <Mark size={size} alive />
+  <span>{site.name}</span>
+</span>
