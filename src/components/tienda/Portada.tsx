@@ -29,7 +29,11 @@ export default function Portada({
 }) {
   return (
     <header className="t-portada" id="inicio">
-      <img src={tienda.portada.src} srcSet={tienda.portada.srcSet} sizes="(min-width: 800px) 64vw, 100vw" alt="" fetchPriority="high" />
+      {tienda.portada ? (
+        <img src={tienda.portada.src} srcSet={tienda.portada.srcSet} sizes="(min-width: 800px) 64vw, 100vw" alt="" fetchPriority="high" />
+      ) : (
+        <div className="t-banda" aria-hidden="true" />
+      )}
       <div className="t-perfil">
         <span className="t-monograma" aria-hidden="true">
           {tienda.logo ? <img src={tienda.logo.src} srcSet={tienda.logo.srcSet} sizes="76px" alt="" /> : tienda.iniciales}

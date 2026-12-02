@@ -66,7 +66,7 @@ function revisar(slug: string, t: Tienda) {
     p.tallasAgotadas?.filter((talla) => !p.tallas?.includes(talla)).forEach((talla) => falla(`${nombre}: la talla agotada "${talla}" no está en sus tallas`));
   }
 
-  for (const archivo of [t.portada, ...(t.logo ? [t.logo] : []), ...t.productos.flatMap((p) => p.fotos)]) {
+  for (const archivo of [...(t.portada ? [t.portada] : []), ...(t.logo ? [t.logo] : []), ...t.productos.flatMap((p) => p.fotos)]) {
     if (!fotos[`./${slug}/fotos/${archivo}`]) falla(`no encuentro la foto fotos/${archivo}`);
   }
 
@@ -93,7 +93,7 @@ export async function prepararTienda(slug: string, productoId?: string) {
   const [ancho, alto] = producto ? [900, 1200] : [1200, 630];
 
   const [portada, logo, productos, previa] = await Promise.all([
-    optimizar(slug, t.portada, [640, 960, 1400, 1600]),
+    t.portada ? optimizar(slug, t.portada, [640, 960, 1400, 1600]) : undefined,
     t.logo ? optimizar(slug, t.logo, [152, 228]) : undefined,
     Promise.all(
       t.productos.map(async (p) => ({
@@ -102,7 +102,7 @@ export async function prepararTienda(slug: string, productoId?: string) {
       })),
     ),
     // Imagen que aparece al pegar el enlace en un chat.
-    getImage({ src: original(slug, producto?.fotos[0] ?? t.portada), width: ancho, height: alto, fit: "cover", format: "jpg", quality: 78 }),
+    getImage({ src: original(slug, producto?.fotos[0] ?? t.portada ?? t.productos[0]!.fotos[0]!), width: ancho, height: alto, fit: "cover", format: "jpg", quality: 78 }),
   ]);
 
   const lista: TiendaLista = { ...t, slug, portada, logo, productos };

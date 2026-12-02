@@ -24,7 +24,7 @@ const icono = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circ
 ---
 
 <!doctype html>
-<html lang="es" data-tema={tienda.tema ?? "claro"} style={`--marca: ${tienda.tema === "oscuro" ? tienda.acento : tienda.color}`}>
+<html lang="es" data-tema={tienda.tema ?? "claro"} data-portada={tienda.portada ? "foto" : "color"} style={`--marca: ${tienda.tema === "oscuro" ? tienda.acento : tienda.color}`}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />

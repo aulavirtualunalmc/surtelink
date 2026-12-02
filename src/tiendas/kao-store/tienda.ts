@@ -18,7 +18,6 @@ export default {
   whatsapp: "573246364569",
   // Negro cálido, como el fondo de su letrero. El dorado del logo ya lo trae la imagen.
   color: "#1c1410",
-  portada: "portada.jpg",
   horario: [{ dias: [1, 2, 3, 4, 5, 6], abre: "10:00", cierra: "19:00" }],
   enlaces: [
     { tipo: "whatsapp", texto: "Escríbenos", url: "" },

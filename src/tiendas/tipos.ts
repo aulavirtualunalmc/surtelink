@@ -74,7 +74,8 @@ export interface Tienda {
   tema?: "claro" | "oscuro";
   /** Solo en tema oscuro: el color claro de botones y detalles, por ejemplo un dorado. */
   acento?: string;
-  portada: string;
+  /** Foto horizontal de arriba. Si no la pones, la portada es de un solo color: el de la marca. */
+  portada?: string;
   horario: Franja[];
   enlaces: Enlace[];
   entregas: Entrega[];
@@ -96,7 +97,7 @@ export type ProductoListo = Producto & { imagenes: Imagen[] };
 /** La tienda con las fotos ya optimizadas, lista para pintar. */
 export type TiendaLista = Omit<Tienda, "portada" | "productos" | "logo"> & {
   slug: string;
-  portada: Imagen;
+  portada?: Imagen;
   logo?: Imagen;
   productos: ProductoListo[];
 };
